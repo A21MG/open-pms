@@ -127,6 +127,10 @@ class PageTests(AppCase, unittest.TestCase):
     def test_current_page_marked_in_navigation(self):
         self.login()
         self.assertIn('aria-current="page"', self.client.get("/admin/").get_data(as_text=True))
+        html = self.client.get("/meeting/?team=ST-SDS-A").get_data(as_text=True)
+        self.assertIn('href="/team" aria-current="page">My team', html, "the meeting belongs under My team")
+        self.assertLess(html.index('class="signout"'), html.index('aria-label="Main"'),
+                        "sign-out sits in the top row, the menu on its own row below")
 
 
 class ColourTests(unittest.TestCase):
