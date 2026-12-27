@@ -23,6 +23,7 @@ DEFAULT_SETTINGS = [
     ("ay_start_month", "9", "Month the academic year starts (1 to 12)."),
     ("week_start_day", "monday", "Weeks run Monday to Sunday."),
     ("percent_storage", "0_to_100", "Percentages are stored as 0 to 100, so 58 means 58%."),
+    ("wellbeing_enabled", "no", "yes or no. The private weekly wellbeing check-in is health data: turn it on only after the DPIA and staff consultation."),
     ("wellbeing_min_group_size", "5", "Team wellbeing counts are only shown when at least this many people responded."),
     ("reminder_days_before_expected", "5", "Days before expected_by that updaters get a reminder."),
     ("base_url", "http://localhost:8000", "Web address of this installation, used for links in emails."),

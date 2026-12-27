@@ -121,6 +121,8 @@ def table_rules(repo, table, values, key):
         v = values.get("setting_value")
         if k in ("fy_start_month", "ay_start_month") and (not str(v).isdigit() or not 1 <= int(v) <= 12):
             e["setting_value"] = "Enter a month number from 1 (January) to 12 (December)."
+        if k == "wellbeing_enabled" and str(v).strip().lower() not in ("yes", "no"):
+            e["setting_value"] = "Enter yes or no."
         if k == "wellbeing_min_group_size" and (not str(v).isdigit() or int(v) < 3):
             e["setting_value"] = "Enter a whole number of 3 or more, so individuals can't be identified."
     return e

@@ -27,6 +27,13 @@ def can_edit():
     return g.role in ("admin", "standard")
 
 
+def wellbeing_on():
+    """The wellbeing check-in is health data, so it's off unless an admin
+    turns it on (Admin > Settings > wellbeing_enabled), after the DPIA."""
+    row = g.repo.get("settings", "wellbeing_enabled")
+    return bool(row) and (row["setting_value"] or "").strip().lower() in ("yes", "on", "true", "1")
+
+
 def edit_required(view):
     import functools
 
@@ -109,7 +116,7 @@ def my_week():
             abort(400, description="Choose a team first.")
         f = request.form
         workload = f.get("workload") or None
-        wellbeing = f.get("wellbeing") or None
+        wellbeing = (f.get("wellbeing") or None) if wellbeing_on() else None
         if workload and workload not in dict(WORKLOAD):
             errors["workload"] = "Choose your workload from the list."
         if wellbeing and wellbeing not in dict(WELLBEING):
@@ -151,7 +158,7 @@ def my_week():
         tasks=tasks, problems=team_items("problems", team, week) if team else [], names=people_names(),
         errors=errors, workload=WORKLOAD, wellbeing=WELLBEING, priority=dict(PRIORITY), levels=dict(LEVELS),
         can_edit=can_edit(), prev_week=week - timedelta(days=7), next_week=week + timedelta(days=7),
-        manager=g.person.get("line_manager_email")), (400 if errors else 200)
+        manager=g.person.get("line_manager_email"), wellbeing_on=wellbeing_on()), (400 if errors else 200)
 
 
 # ---------------------------------------------------------------------------
@@ -386,5 +393,5 @@ def my_team():
                            by_person=by_person, updates=updates, names=names, view=view, reports=reports,
                            report_answers=report_answers, workload=workload, workload_labels=WORKLOAD,
                            wellbeing_labels=dict(WELLBEING), prev_week=week - timedelta(days=7),
-                           next_week=week + timedelta(days=7),
+                           next_week=week + timedelta(days=7), wellbeing_on=wellbeing_on(),
                            min_group=max(3, setting_int("wellbeing_min_group_size", 5)))

@@ -65,7 +65,7 @@ Then open http://localhost:8000/setup. Enter the setup code from the log, name y
 | `openpms/mail.py` | Optional email notifications |
 | `openpms/sso.py` | Optional Google and Microsoft sign-in |
 | `openpms/exports.py`, `openpms/exports_web.py` | Export datasets, CSV and Excel writers, the README for AI and quarterly prompt, scheduled snapshots and data links |
-| `tests/` | 190 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
+| `tests/` | 196 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
 
 The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, so it's easy to look after.
 
@@ -74,7 +74,7 @@ The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, s
 | Phase | What | Status |
 |---|---|---|
 | 1. Foundation | Data model, sign-in with invites, roles, audit trail, admin screens, first-run setup, Docker | **Done** |
-| 2. Weekly updates | Successes, communication, workload, tasks and problems that carry over each week, the team view, and private wellbeing (only line managers see individual answers) | **Done**: [guide](docs/weekly_guide.md) |
+| 2. Weekly updates | Successes, communication, workload, tasks and problems that carry over each week, the team view, and an optional private wellbeing check-in, off by default (only line managers see individual answers) | **Done**: [guide](docs/weekly_guide.md) |
 | 3. Measures | Entering values, review, return with comments, versions, reopening, RAG, reminders, setting targets across a range, email notifications | **Done**: [guide](docs/measures_guide.md) |
 | 4. Exports | CSV and Excel with a data dictionary, a README for AI tools, scheduled snapshots, the quarterly report pack and prompt, and a read-only data link for BI tools | **Done**: [guide](docs/exports_guide.md) |
 | 5. Hardening | Google and Microsoft sign-in, PostgreSQL, tests at volume, a backup tool, an accessibility checklist, and hosting several organisations on one installation | **Done**: [install](docs/install.md), [performance](docs/performance.md), [accessibility](docs/accessibility.md) |
