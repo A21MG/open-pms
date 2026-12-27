@@ -9,6 +9,9 @@
 <form method="post" novalidate class="form">
   {{ csrf_field() }}
   <input type="hidden" name="week" value="{{ week or '' }}">
+  {% if not code %}<input type="hidden" name="problem_code" value="{{ item.problem_code or '' }}"><input type="hidden" name="kr_key" value="{{ item.kr_key or '' }}">{% endif %}
+  {% if links.problem %}<p class="notice">For problem <a href="{{ url_for('weekly.problem', code=links.problem.problem_code) }}">{{ links.problem.problem_code }}: {{ links.problem.problem_title }}</a></p>{% endif %}
+  {% if links.kr %}<p class="notice">Tests key result <a href="{{ url_for('improvement.objective', key=links.kr.objective_key) }}">{{ links.kr.kr_name }}</a></p>{% endif %}
   {{ text('task_name', 'Task', item.task_name, errors, hint='What needs doing?', disabled=not can_edit) }}
   {{ select('priority', 'Priority', priority, item.priority, errors, disabled=not can_edit) }}
   {{ select('org_unit_key', 'Team', teams, item.org_unit_key, errors, disabled=not can_edit) }}

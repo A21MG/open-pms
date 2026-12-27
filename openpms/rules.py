@@ -150,4 +150,11 @@ def validate_problem(problem):
         errors.append("Describe the problem.")
     if problem.get("status") == "closed" and not (problem.get("resolution") or "").strip():
         errors.append("Say how the problem was resolved before closing it.")
+    # A problem in the way the work is designed (common cause) is only solved
+    # when the process has changed and the change has been checked.
+    if problem.get("status") == "closed" and problem.get("cause_type") == "common":
+        if not (problem.get("countermeasure") or "").strip():
+            errors.append("Say what was changed to deal with the cause before closing a problem in the process.")
+        if not (problem.get("check_result") or "").strip():
+            errors.append("Say whether the change worked, and how you know, before closing it.")
     return errors

@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from . import auth, db, forms, rules
-from .schema import columns
+from .schema import CAUSE_TYPES, columns
 
 bp = Blueprint("weekly", __name__)
 
@@ -196,6 +196,13 @@ def _item_form(table, item):
             errors["status"] = "Choose a status."
         if fields["assigned_to"] and fields["assigned_to"] not in people:
             errors["assigned_to"] = "Choose someone from the list."
+        if item is None:
+            for col, table in (("problem_code", "problems"), ("kr_key", "key_results")):
+                key = f.get(col) or None
+                if key and g.repo.get(table, key) is None:
+                    errors["task_name"] = "The problem or key result this task was for no longer exists."
+                    key = None
+                fields[col] = key
         was = (item or {}).get("status")
         if status != was:
             fields["completed_by"] = me if status == "complete" else None
@@ -209,9 +216,24 @@ def _item_form(table, item):
                       problem_owner=f.get("problem_owner") or None, impact=f.get("impact"), urgency=f.get("urgency"),
                       target_resolution_date=target, contributes_to_type=ctype, contributes_to_key=ckey,
                       resolution=f.get("resolution", "").strip() or None, notes=f.get("notes", "").strip() or None,
-                      status=status)
+                      status=status, cause_type=f.get("cause_type") or None)
+        for col in ("go_and_see", "root_cause", "countermeasure", "check_result"):
+            fields[col] = f.get(col, "").strip() or None
+        if fields["cause_type"] and fields["cause_type"] not in CAUSE_TYPES:
+            errors["cause_type"] = "Choose the kind of cause from the list."
+        if item is None:
+            source, source_key = f.get("source") or "raised", f.get("source_key") or None
+            if source == "signal" and not (source_key and g.repo.get("measures", source_key)):
+                source, source_key = "raised", None
+            if source == "key_result" and not (source_key and g.repo.get("key_results", source_key)):
+                source, source_key = "raised", None
+            if source not in ("raised", "signal", "key_result"):
+                source, source_key = "raised", None
+            fields.update(source=source, source_key=source_key if source != "raised" else None)
         for msg in rules.validate_problem(fields):
-            field = ("problem_title" if "title" in msg else "problem_statement" if "Describe" in msg else "resolution")
+            field = ("problem_title" if "title" in msg else "problem_statement" if "Describe" in msg
+                     else "countermeasure" if "deal with the cause" in msg else "check_result" if "worked" in msg
+                     else "resolution")
             errors[field] = msg
         for col in ("impact", "urgency"):
             if fields[col] not in {k for k, _ in LEVELS}:
@@ -247,17 +269,66 @@ def _item_page(table, code=None):
                              else dict(raised_by=me, raised_on=date.today()))
                     g.repo.insert(table, dict(fields, **extra, **{key_col: code}), me)
             flash(f"{'Task' if table == 'tasks' else 'Problem'} {code} saved.")
+            saved = g.repo.get(table, code)
+            if table == "tasks" and saved.get("problem_code"):
+                return redirect(url_for("weekly.problem", code=saved["problem_code"], week=week))
+            if table == "tasks" and saved.get("kr_key"):
+                kr = g.repo.get("key_results", saved["kr_key"])
+                return redirect(url_for("improvement.objective", key=kr["objective_key"]))
             return redirect(url_for("weekly.my_week", week=week, team=fields["org_unit_key"]))
         item = dict(item or {}, **fields)
     elif item is None:
         item = {"org_unit_key": chosen_team(), "status": "open", "assigned_to": g.person["email"],
                 "priority": "should", "impact": "medium", "urgency": "medium"}
+        item.update(_prefill(table))
     contrib = f"{item.get('contributes_to_type')}:{item.get('contributes_to_key')}" if item.get("contributes_to_key") else ""
     people = [(p["email"], p["display_name"]) for p in g.repo.find("people", "active = 1", order="display_name")]
-    return render_template(f"weekly/{'task' if table == 'tasks' else 'problem'}.html", item=item, code=code,
+    links = dict(problem=g.repo.get("problems", item["problem_code"]) if item.get("problem_code") else None,
+                 kr=g.repo.get("key_results", item["kr_key"]) if item.get("kr_key") else None,
+                 source_measure=g.repo.get("measures", item["source_key"])
+                 if item.get("source") == "signal" and item.get("source_key") else None,
+                 source_kr=g.repo.get("key_results", item["source_key"])
+                 if item.get("source") == "key_result" and item.get("source_key") else None,
+                 tasks=g.repo.find("tasks", "problem_code = ?", (code,), order="status, task_code")
+                 if table == "problems" and code else [])
+    return render_template(f"weekly/{'task' if table == 'tasks' else 'problem'}.html", item=item, code=code, links=links,
+                           causes=[("special", "Special cause: something unusual happened. Find it and deal with it."),
+                                   ("common", "Common cause: the way the work is designed. Change the process."),
+                                   ("unknown", "Not known yet")],
                            errors=errors, teams=team_paths(), people=people, contrib=contrib,
                            contrib_options=contributes_options(), priority=PRIORITY, levels=LEVELS,
                            names=people_names(), can_edit=can_edit(), week=week), (400 if errors else 200)
+
+
+def _prefill(table):
+    """A new task or problem raised from somewhere else starts filled in."""
+    a = request.args
+    out = {}
+    if table == "tasks":
+        prob = g.repo.get("problems", a.get("problem", "")) if a.get("problem") else None
+        kr = g.repo.get("key_results", a.get("kr", "")) if a.get("kr") else None
+        if prob:
+            out.update(problem_code=prob["problem_code"], org_unit_key=prob["org_unit_key"],
+                       contributes_to_type=prob["contributes_to_type"], contributes_to_key=prob["contributes_to_key"])
+        elif kr:
+            obj = g.repo.get("improvement_objectives", kr["objective_key"])
+            out.update(kr_key=kr["kr_key"], org_unit_key=obj["org_unit_key"] or chosen_team())
+            if kr["measure_code"]:
+                out.update(contributes_to_type="measure", contributes_to_key=kr["measure_code"])
+        return out
+    m = g.repo.get("measures", a.get("measure", "")) if a.get("measure") else None
+    kr = g.repo.get("key_results", a.get("kr", "")) if a.get("kr") else None
+    if m:
+        from . import scorecards
+        s = scorecards.summary(g.repo, m)
+        out.update(source="signal", source_key=m["measure_code"], contributes_to_type="measure",
+                   contributes_to_key=m["measure_code"], problem_title=f"Signal: {m['measure_name']}",
+                   problem_statement=s["signal_text"])
+    elif kr:
+        out.update(source="key_result", source_key=kr["kr_key"], problem_title=f"Key result at risk: {kr['kr_name']}")
+        if kr["measure_code"]:
+            out.update(contributes_to_type="measure", contributes_to_key=kr["measure_code"])
+    return out
 
 
 @bp.route("/tasks/new", methods=["GET", "POST"])

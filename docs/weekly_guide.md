@@ -17,7 +17,7 @@
   - Open tasks carry over every week until they're done.
   - Tick a task to mark it done that week. Untick it if you ticked it by mistake.
   - Use **Add a task** for new work, and choose what it contributes to (a theme, programme, objective or measure). That's how the work shows up in the quarterly report.
-- **Problems:** raise problems so they're visible and have an owner. Open problems carry over until someone closes them, and closing one needs a short note on how it was resolved.
+- **Problems:** raise problems so they're visible and have an owner. Open problems carry over until someone closes them, and closing one needs a short note on how it was resolved. Each problem also has a section for understanding the cause before solving it; a problem in the process needs a countermeasure and evidence it worked before it can close. See the [improvement guide](improvement_guide.md).
 
 Press **Save my week** to save your update, your wellbeing answer and your ticks together. You can save as often as you like. There's only ever one update per person per week, and the latest save wins. Every change is kept in the history.
 

@@ -1,0 +1,6 @@
+{# Latest confidence and recent scores for a key result, in words. #}
+{% macro confidence(v) %}
+{% if v.latest %}<span class="tag {{ 'tag-alert' if v.latest.confidence <= 3 else 'tag-warn' if v.latest.confidence <= 6 else 'tag-good' }}">{{ v.latest.confidence }}/10: {{ v.band }}</span>
+  {% if v.recent|length > 1 %}<br><span class="muted small">Recent weeks: {% for c in v.recent %}{{ c.confidence }}{{ ', ' if not loop.last }}{% endfor %}</span>{% endif %}
+{% else %}<span class="muted">Not scored yet</span>{% endif %}
+{% endmacro %}
