@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Scorecards{% endblock %}
+{% block content %}
+<h1>Scorecards</h1>
+<p class="lead">Each scorecard is a team's short list of measures, shown as process behaviour charts. A chart marks only real signals, so the team spends its time on what has actually changed, not on normal ups and downs.</p>
+{% if role == 'admin' %}<p><a href="{{ url_for('admin.list_rows', table='scorecards') }}">Manage scorecards</a> and <a href="{{ url_for('admin.list_rows', table='scorecard_measures') }}">which measures are on them</a>.</p>{% endif %}
+{% if cards %}
+<div class="table-wrap">
+<table class="table">
+  <caption class="visually-hidden">Scorecards and how many measures on each have a signal</caption>
+  <thead><tr><th scope="col">Scorecard</th><th scope="col">Team</th><th scope="col" class="num">Measures</th><th scope="col">Signals now</th></tr></thead>
+  <tbody>{% for c in cards %}{% set n, concerns, signals = counts[c.scorecard_key] %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('scorecards.view', key=c.scorecard_key) }}">{{ c.scorecard_name }}</a></th>
+      <td>{{ teams.get(c.org_unit_key, 'Whole organisation') if c.org_unit_key else 'Whole organisation' }}</td>
+      <td class="num">{{ n }}</td>
+      <td>{% if signals %}{{ signals }} signal{{ 's' if signals != 1 }}{% if concerns %}, <span class="tag tag-alert">{{ concerns }} concern{{ 's' if concerns != 1 }}</span>{% endif %}{% else %}None: normal variation{% endif %}</td>
+    </tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No scorecards yet.{% if role == 'admin' %} <a href="{{ url_for('admin.new_row', table='scorecards') }}">Make the first one</a>.{% endif %}</p>
+{% endif %}
+{% endblock %}

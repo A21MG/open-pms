@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ card.scorecard_name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('scorecards.index') }}">Scorecards</a></p>
+<h1>{{ card.scorecard_name }}</h1>
+{% if team %}<p class="muted">{{ team.unit_name }}{% if card.owner_email %}. Looked after by {{ names.get(card.owner_email, card.owner_email) }}{% endif %}.</p>{% endif %}
+{% if card.purpose %}<p class="lead"><strong>Purpose:</strong> {{ card.purpose }}</p>{% endif %}
+
+{% set concerns = rows|selectattr('1.meaning', 'equalto', 'concern')|list %}
+{% set others = rows|selectattr('1.signal')|rejectattr('1.meaning', 'equalto', 'concern')|list %}
+<section class="panel panel-gap" aria-labelledby="h-agenda">
+  <h2 id="h-agenda">For the team meeting</h2>
+  {% if concerns or others %}
+  <ul>
+    {% for it, s in concerns %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Ask why, and go and see.</li>{% endfor %}
+    {% for it, s in others %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Find out what changed, so it can be kept.</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p>No signals. Every measure is within its normal range, so there's nothing to react to this time. Improving any of them means changing the process, not chasing the number.</p>
+  {% endif %}
+  {% set unable = rows|selectattr('1.capability', 'equalto', 'unable')|list %}
+  {% if unable %}<p><strong>Can't reach their target as things stand:</strong> {% for it, s in unable %}{{ s.measure.measure_name }}{{ ', ' if not loop.last else '.' }}{% endfor %} These need the process changing, which is management's job.</p>{% endif %}
+</section>
+
+<div class="table-wrap">
+<table class="table scorecard">
+  <caption class="visually-hidden">Measures on this scorecard, each with its chart, latest value, signal and target</caption>
+  <thead><tr><th scope="col">Measure</th><th scope="col">Chart</th><th scope="col">Latest</th><th scope="col">Signal</th><th scope="col">Target</th><th scope="col">RAG</th></tr></thead>
+  <tbody>
+  {% set ns = namespace(section=None) %}
+  {% for it, s in rows %}{% set m = s.measure %}
+    {% if it.section and it.section != ns.section %}{% set ns.section = it.section %}
+    <tr class="section-row"><th scope="rowgroup" colspan="6">{{ it.section }}</th></tr>
+    {% endif %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('scorecards.chart', measure=m.measure_code, scorecard=card.scorecard_key) }}">{{ m.measure_name }}</a>
+        <span class="muted small">{{ m.measure_code }}{% if owners.get(m.measure_code) %}, {{ names.get(owners[m.measure_code], owners[m.measure_code]) }}{% endif %}</span></th>
+      <td class="spc-cell">{{ spc_svg(s, 180, 48, mini=True) }}</td>
+      <td>{% if s.latest %}{{ fmt_value(m, s.latest.value_number, s.latest.value_text, s.latest.value_missing) }}<br><span class="muted small">{{ s.latest.period_label }}</span>{% else %}No values yet{% endif %}</td>
+      <td>{% if s.meaning == 'concern' %}<span class="tag tag-alert">{{ s.signal_text }}</span>{% elif s.signal %}<span class="tag tag-good">{{ s.signal_text }}</span>{% else %}{{ s.signal_text }}{% endif %}</td>
+      <td>{% if s.target is not none %}{{ fmt_value(m, s.target) }}{% if s.capability_short %}<br><span class="small">{{ s.capability_short }}</span>{% endif %}{% else %}<span class="muted">No target</span>{% endif %}</td>
+      <td>{% if s.latest %}<span class="rag rag-{{ s.latest.rag_status }}">{{ rag_text[s.latest.rag_status] }}</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<details class="howto">
+  <summary>How to read a process behaviour chart</summary>
+  <p>The shaded band is the measure's normal range, worked out from its own history. Values inside it are normal variation: reacting to them changes nothing, or makes things worse.</p>
+  <p>A larger dot is a signal: something has really changed. Signals are {% for k, t in spc_rule_text.items() %}{{ t }}{{ ', ' if not loop.last else '.' }}{% endfor %}</p>
+  <p>RAG compares a single value with a target, so it changes colour with normal variation. It's shown for reports that need it, but the signals decide what the team discusses.</p>
+</details>
+{% endblock %}

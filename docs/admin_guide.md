@@ -67,3 +67,7 @@ Everyone can download exports from **Exports**. As an admin you can also:
 - make **data links**, so Power BI, Excel or Google Sheets can read live data and refresh by themselves.
 
 See the [exports guide](exports_guide.md).
+
+## 9. Scorecards
+
+Give each team a scorecard: a short list of measures shown as process behaviour charts, which mark only real signals. Set them up under **Admin > Scorecards** and **Admin > Scorecard measures**. Two examples come with the demo data. See the [scorecards guide](scorecards_guide.md).

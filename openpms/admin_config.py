@@ -29,6 +29,21 @@ ADMIN_TABLES = {
         label="ref_key", list_cols=["measure_code", "period_key", "ref_type", "ref_value", "active"],
         search=["measure_code", "period_key"], inactive=("active", False),
         help="Optional. Tolerance only applies to KPIs and OKRs."),
+    "scorecards": dict(
+        title="Scorecards", key=("sequence", "SC-", 4), label="scorecard_name",
+        list_cols=["scorecard_key", "scorecard_name", "org_unit_key", "owner_email", "active"],
+        search=["scorecard_key", "scorecard_name"], inactive=("active", False),
+        help="A scorecard is a team's short list of measures, shown as process behaviour charts. Keep it to about 10."),
+    "scorecard_measures": dict(
+        title="Scorecard measures", key=("template", "{scorecard_key}|{measure_code}"), label="item_key",
+        list_cols=["scorecard_key", "measure_code", "section", "sort_order", "active"],
+        search=["scorecard_key", "measure_code", "section"], inactive=("active", False), order="scorecard_key, sort_order",
+        help="Which measures appear on each scorecard, and in what order."),
+    "chart_phases": dict(
+        title="Chart phases", key=("template", "{measure_code}|{period_key}"), label="phase_key",
+        list_cols=["measure_code", "period_key", "reason", "active"], search=["measure_code", "reason"],
+        inactive=("active", False),
+        help="Record a phase only when you know the process changed. The chart's limits are worked out again from that period."),
     "people": dict(
         title="People", key=("manual", "Their work email address. It's also their sign-in."), label="display_name",
         list_cols=["display_name", "email", "org_unit_key", "app_role", "active"],
@@ -63,7 +78,7 @@ ADMIN_TABLES = {
 
 # How to show a key from another table in dropdowns: (table, label column).
 REF_LABELS = {
-    "measures": "measure_name", "people": "display_name", "org_units": "unit_name",
+    "measures": "measure_name", "people": "display_name", "org_units": "unit_name", "scorecards": "scorecard_name",
     "groups": "group_name", "periods": "period_label", "lookups": "label",
 }
 

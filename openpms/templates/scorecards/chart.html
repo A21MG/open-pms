@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import error_summary %}
+{% block title %}Chart: {{ m.measure_name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb">{% if card %}<a href="{{ url_for('scorecards.view', key=card.scorecard_key) }}">{{ card.scorecard_name }}</a>{% else %}<a href="{{ url_for('scorecards.index') }}">Scorecards</a>{% endif %}</p>
+<h1>{{ m.measure_name }}</h1>
+<p class="muted">{{ m.measure_code }}{% if m.source_ref %}, reference {{ m.source_ref }}{% endif %}. {{ m.frequency|replace('_', ' ')|capitalize }}, {{ 'higher is better' if m.polarity == 'higher_is_better' else 'lower is better' if m.polarity == 'lower_is_better' else 'neither higher nor lower is better' }}.</p>
+{{ error_summary(errors) }}
+
+{% set ph = s.chart.current if s.chart else none %}
+<dl class="summary">
+  <div class="summary-row"><dt>Signal</dt><dd>{% if s.meaning == 'concern' %}<span class="tag tag-alert">{{ s.signal_text }}</span>{% elif s.signal %}<span class="tag tag-good">{{ s.signal_text }}</span>{% else %}{{ s.signal_text }}{% endif %}</dd></div>
+  {% if ph and ph.has_limits %}
+  <div class="summary-row"><dt>Normal range</dt><dd>{{ fmt_num(ph.lower) }} to {{ fmt_num(ph.upper) }}, averaging {{ fmt_num(ph.mean) }}{% if ph.provisional %} (provisional: based on {{ ph.baseline }} values; firm at 20){% else %} (based on the first {{ ph.baseline }} values of this phase){% endif %}.</dd></div>
+  {% endif %}
+  <div class="summary-row"><dt>Target</dt><dd>{% if s.target is not none %}{{ fmt_value(m, s.target) }}.{% if s.capability_text %} {{ s.capability_text }}{% endif %}{% else %}No target set.{% endif %}</dd></div>
+  {% if s.latest %}<div class="summary-row"><dt>RAG</dt><dd><span class="rag rag-{{ s.latest.rag_status }}">{{ rag_text[s.latest.rag_status] }}</span> for {{ s.latest.period_label }}</dd></div>{% endif %}
+</dl>
+
+{% if s.chart %}
+<figure class="spc-figure">
+  {{ spc_svg(s) }}
+  <figcaption>Values over time. The shaded band is the normal range, the solid line is the average{% if s.target is not none %}, the dotted line is the target{% endif %}. Larger dots are signals.</figcaption>
+</figure>
+
+<details class="howto">
+  <summary>The values, with signals ({{ s.chart.points|length }})</summary>
+  <div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Every value on the chart, with its moving range and any signal</caption>
+    <thead><tr><th scope="col">Period</th><th scope="col" class="num">Value</th><th scope="col" class="num">Change from previous</th><th scope="col">Signal</th></tr></thead>
+    <tbody>{% for p in s.chart.points|reverse %}{% set i = s.chart.points|length - loop.index %}
+      <tr><th scope="row">{{ p.label }}</th><td class="num">{{ fmt_value(m, p.value) }}</td>
+        <td class="num">{{ fmt_num(s.chart.moving_ranges[i]) if s.chart.moving_ranges[i] is not none else 'Start of phase' }}</td>
+        <td>{% if p.signal %}{{ 'Improvement' if p.direction and m.polarity != 'neither' and ((p.direction == 'up') == (m.polarity == 'higher_is_better')) else 'Concern' if m.polarity != 'neither' else 'Signal' }}: {% for r in p.rules %}{{ spc_rule_text[r] }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% else %}
+<p>{{ s.signal_text }}</p>
+{% endif %}
+
+<h2>Phases</h2>
+<p>When you know the process has changed (a new way of working, a changed definition), start a new phase. The limits are then worked out again from that period, so the chart shows the new normal.</p>
+{% if phases %}
+<ul>{% for p in phases %}<li>From {{ labels.get(p.period_key, p.period_key) }}: {{ p.reason }}</li>{% endfor %}</ul>
+{% else %}<p>No phases recorded: the limits cover the whole history.</p>{% endif %}
+
+{% if can_phase and s.chart and s.chart.points|length > 1 %}
+<form method="post" class="form" novalidate>
+  {{ csrf_field() }}
+  <div class="field {{ 'field-error' if errors.period_key else '' }}">
+    <label for="f-period_key">First period after the change</label>
+    {% if errors.period_key %}<p class="error-message" id="f-period_key-error"><span class="visually-hidden">Error:</span> {{ errors.period_key }}</p>{% endif %}
+    <select id="f-period_key" name="period_key" class="input-short">
+      {% for p in s.chart.points[1:]|reverse %}<option value="{{ p.key }}" {% if form.get('period_key') == p.key %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field {{ 'field-error' if errors.reason else '' }}">
+    <label for="f-reason">What changed</label>
+    {% if errors.reason %}<p class="error-message" id="f-reason-error"><span class="visually-hidden">Error:</span> {{ errors.reason }}</p>{% endif %}
+    <input type="text" id="f-reason" name="reason" value="{{ form.get('reason', '') }}">
+  </div>
+  <button type="submit" class="button button-secondary">Start a new phase</button>
+</form>
+{% endif %}
+{% endblock %}
