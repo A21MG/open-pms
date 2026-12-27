@@ -388,6 +388,22 @@ LISTS = [
         ],
     ),
     ListDef(
+        "team_meetings", "weekly_work",
+        "One row per team per week: the record of the weekly team meeting. Everything else the meeting looks at comes from the data already entered.",
+        "meeting_key", "org_unit_key|week_start. Unique.",
+        [
+            Col("org_unit_key", "text", "Team.", required=True, indexed=True, ref="org_units.org_unit_key"),
+            Col("week_start", "date", "Monday of the week.", required=True, indexed=True),
+            Col("meeting_date", "date", "The day it was held."),
+            Col("facilitator_email", "text", "Who ran it.", ref="people.email"),
+            Col("attendees", "note", "Who was there: email addresses, one per line."),
+            Col("notes", "note", "What was discussed."),
+            Col("decisions", "note", "What was decided."),
+            Col("meeting_score", "integer", "1 to 10: how useful the meeting was, scored by the people in it."),
+            Col("next_time", "note", "What would make next week's meeting better."),
+        ],
+    ),
+    ListDef(
         "improvement_objectives", "weekly_work",
         "Improvement objectives for a quarter, run as plan-do-study-act cycles. Their key results say how we'll know they worked.",
         "objective_key", "Key, e.g. IMP-0001. Unique.",

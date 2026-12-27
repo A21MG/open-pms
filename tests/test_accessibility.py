@@ -69,7 +69,9 @@ class PageTests(AppCase, unittest.TestCase):
              "/scorecards/view?key=SC-0001", "/scorecards/chart?measure=PM-0004&scorecard=SC-0001",
              "/scorecards/chart?measure=PM-0001", "/admin/scorecards/new", "/improvement/",
              "/improvement/objective?key=IMP-0001", "/improvement/objective/new", "/improvement/kr/edit?key=KR-00001",
-             "/problems/PRB-00001", "/problems/new?measure=PM-0004", "/tasks/new?problem=PRB-00001", "/no-such-page"]
+             "/problems/PRB-00001", "/problems/new?measure=PM-0004", "/tasks/new?problem=PRB-00001",
+             "/meeting/?team=ST-SDS-A&week=2026-09-28", "/meeting/review?team=ST-SDS-A&quarter=Q-2026-27-Q2",
+             "/meeting/?team=TM-HSG", "/no-such-page"]
 
     def pages(self):
         out = [("/login", self.client.get("/login").get_data(as_text=True))]

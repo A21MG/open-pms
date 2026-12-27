@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "macros.html" import error_summary %}
+{% from "improvement/_kr_status.html" import confidence %}
+{% block title %}Team meeting, w/c {{ week.strftime('%d %b %Y') }}{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="{{ url_for('weekly.my_team', team=team, week=week.isoformat()) }}">My team</a></p>
+<h1>Team meeting <span class="subtitle">w/c {{ week.strftime('%d %b %Y') }}</span></h1>
+<div class="no-print">{% include "weekly/_pickers.html" %}</div>
+<p class="lead">Prepared from what's already in Open PMS, so nobody has to build an agenda. Same agenda every week, about 85 minutes, with most of the time on problems.</p>
+<p class="no-print"><a href="{{ url_for('meetings.review', team=team) }}">Quarterly learning review</a></p>
+{% if previous and previous.next_time %}<div class="notice" role="status"><strong>Last time we said:</strong> {{ previous.next_time }}</div>{% endif %}
+{{ error_summary(errors) }}
+
+<section class="panel panel-gap" aria-labelledby="h-agenda">
+  <h2 id="h-agenda">Agenda</h2>
+  <ol class="agenda">{% for key, title, mins, what in agenda %}
+    <li><a href="#a-{{ key }}">{{ title }}</a> <span class="muted">{{ mins }} minutes.</span> {{ what }}</li>{% endfor %}
+  </ol>
+</section>
+
+<section aria-labelledby="a-wins">
+  <h2 id="a-wins">1. Wins</h2>
+  {% set wins = updates|selectattr('successes')|list %}
+  {% if wins %}<ul>{% for u in wins %}<li><strong>{{ names.get(u.email, u.email) }}:</strong> {{ u.successes }}</li>{% endfor %}</ul>
+  {% else %}<p>No successes in this week's updates yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="a-numbers">
+  <h2 id="a-numbers">2. Numbers</h2>
+  {% if card %}
+    <p>From <a href="{{ url_for('scorecards.view', key=card.scorecard_key) }}">{{ card.scorecard_name }}</a>.</p>
+    {% if signals %}
+    <ul>{% for s in signals %}
+      <li><strong><a href="{{ url_for('scorecards.chart', measure=s.measure.measure_code, scorecard=card.scorecard_key) }}">{{ s.measure.measure_name }}</a>:</strong> {{ s.signal_text }}
+        {% if can_record %}<a href="{{ url_for('weekly.new_problem', measure=s.measure.measure_code, week=week.isoformat()) }}" class="no-print">Raise a problem<span class="visually-hidden"> about {{ s.measure.measure_name }}</span></a>{% endif %}</li>{% endfor %}
+    </ul>
+    {% else %}<p>No signals: every measure is within its normal range. There's nothing to react to, so move on.</p>{% endif %}
+    {% if unable %}<p><strong>Can't reach their target without changing the process:</strong> {% for s in unable %}{{ s.measure.measure_name }}{{ ', ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+  {% else %}
+    <p>This team has no scorecard yet.{% if role == 'admin' %} <a href="{{ url_for('admin.new_row', table='scorecards') }}">Set one up</a>.{% endif %}</p>
+    {% if cards %}
+    <form method="get" class="search no-print">
+      <input type="hidden" name="team" value="{{ team }}"><input type="hidden" name="week" value="{{ week.isoformat() }}">
+      <label for="f-scorecard">Use another scorecard</label>
+      <select id="f-scorecard" name="scorecard">{% for c in cards %}<option value="{{ c.scorecard_key }}">{{ c.scorecard_name }}</option>{% endfor %}</select>
+      <button type="submit" class="button button-secondary">Show</button>
+    </form>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section aria-labelledby="a-improvement">
+  <h2 id="a-improvement">3. Improvement</h2>
+  {% if krs %}
+  <div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Key results for this team's active improvement objectives</caption>
+    <thead><tr><th scope="col">Key result</th><th scope="col">Confidence</th><th scope="col">What the measure shows</th></tr></thead>
+    <tbody>{% for o, v in krs %}
+      <tr><th scope="row"><a href="{{ url_for('improvement.objective', key=o.objective_key) }}">{{ v.kr.kr_name }}</a><br><span class="muted small">{{ names.get(v.kr.owner_email, v.kr.owner_email) }}</span></th>
+        <td>{{ confidence(v) }}{% if v.latest and v.latest.confidence <= 6 and not v.problems and can_record %}<br><a href="{{ url_for('weekly.new_problem', kr=v.kr.kr_key, week=week.isoformat()) }}" class="no-print">Raise a problem<span class="visually-hidden"> about {{ v.kr.kr_name }}</span></a>{% endif %}</td>
+        <td>{{ v.chart.signal_text if v.chart else '' }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p>No active improvement objectives for this team.</p>{% endif %}
+</section>
+
+<section aria-labelledby="a-headlines">
+  <h2 id="a-headlines">4. Headlines</h2>
+  {% set news = updates|selectattr('communication')|list %}
+  {% if news %}<ul>{% for u in news %}<li><strong>{{ names.get(u.email, u.email) }}:</strong> {{ u.communication }}</li>{% endfor %}</ul>
+  {% else %}<p>Nothing in this week's updates.</p>{% endif %}
+</section>
+
+<section aria-labelledby="a-tasks">
+  <h2 id="a-tasks">5. Last week's tasks</h2>
+  {% if tasks %}
+  <div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">The team's open tasks, and any finished this week</caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Who</th><th scope="col">Done?</th></tr></thead>
+    <tbody>{% for t in tasks %}
+      <tr><th scope="row"><a href="{{ url_for('weekly.task', code=t.task_code, week=week.isoformat()) }}">{{ t.task_name }}</a></th>
+        <td>{{ names.get(t.assigned_to, t.assigned_to) if t.assigned_to else 'Nobody yet' }}</td>
+        <td>{{ {'open': 'Not yet', 'complete': 'Done', 'cancelled': 'Cancelled'}[t.status] }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p>No open tasks.</p>{% endif %}
+</section>
+
+<section aria-labelledby="a-problems">
+  <h2 id="a-problems">6. Problems: understand, then solve</h2>
+  <p>For each problem: what kind of cause is it, has someone gone to see, what's the root cause, and what's the next step? Most problems are in the way the work is designed, so look for what to change in the process.</p>
+  {% if problems %}
+  <ul class="items">{% for p in problems %}
+    <li class="item"><p class="item-title"><a href="{{ url_for('weekly.problem', code=p.problem_code, week=week.isoformat()) }}">{{ p.problem_code }}: {{ p.problem_title }}</a>{% if p.status == 'closed' %} <span class="tag">Closed this week</span>{% endif %}</p>
+      <p class="item-meta">{{ p.impact|capitalize }} impact, {{ p.urgency }} urgency.
+        {% if p.cause_type == 'common' %}Common cause: change the process.{% elif p.cause_type == 'special' %}Special cause.{% elif p.cause_type == 'unknown' %}Cause not known yet.{% else %}Cause not looked at yet.{% endif %}
+        {% if p.status == 'open' %}<strong>Next step:</strong> {% if not p.go_and_see %}go and see where the work is done.{% elif not p.root_cause %}find the root cause.{% elif not p.countermeasure %}agree a countermeasure.{% elif not p.check_result %}check whether it worked.{% else %}close it.{% endif %}{% endif %}</p></li>{% endfor %}
+  </ul>
+  {% else %}<p>No open problems.</p>{% endif %}
+  {% if can_record %}<p class="no-print"><a href="{{ url_for('weekly.new_problem', team=team, week=week.isoformat()) }}" class="button button-secondary">Raise a problem</a></p>{% endif %}
+</section>
+
+<section aria-labelledby="a-close">
+  <h2 id="a-close">7. Close</h2>
+  {% if can_record %}
+  <form method="post" class="form" novalidate>
+    {{ csrf_field() }}
+    <input type="hidden" name="team" value="{{ team }}"><input type="hidden" name="week" value="{{ week.isoformat() }}">
+    <div class="field {{ 'field-error' if errors.meeting_date else '' }}"><label for="f-meeting_date">Date held <span class="optional">(optional)</span></label>
+      {% if errors.meeting_date %}<p class="error-message" id="f-meeting_date-error"><span class="visually-hidden">Error:</span> {{ errors.meeting_date }}</p>{% endif %}
+      <input type="date" id="f-meeting_date" name="meeting_date" class="input-short" value="{{ record.meeting_date.isoformat() if record.meeting_date else '' }}"></div>
+    <div class="field {{ 'field-error' if errors.facilitator_email else '' }}"><label for="f-facilitator_email">Facilitator <span class="optional">(optional)</span></label>
+      {% if errors.facilitator_email %}<p class="error-message" id="f-facilitator_email-error"><span class="visually-hidden">Error:</span> {{ errors.facilitator_email }}</p>{% endif %}
+      <select id="f-facilitator_email" name="facilitator_email"><option value="">Not recorded</option>{% for m in members %}<option value="{{ m.email }}" {% if record.facilitator_email == m.email %}selected{% endif %}>{{ m.display_name }}</option>{% endfor %}</select></div>
+    {% if members %}
+    <fieldset class="field"><legend>Who was there</legend>
+      {% for m in members %}<div class="checkbox"><input type="checkbox" id="f-att-{{ loop.index }}" name="attendees" value="{{ m.email }}" {% if m.email in attendees %}checked{% endif %}><label for="f-att-{{ loop.index }}">{{ m.display_name }}</label></div>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <div class="field"><label for="f-notes">Notes <span class="optional">(optional)</span></label><textarea id="f-notes" name="notes" rows="4">{{ record.notes or '' }}</textarea></div>
+    <div class="field"><label for="f-decisions">Decisions <span class="optional">(optional)</span></label><textarea id="f-decisions" name="decisions" rows="3">{{ record.decisions or '' }}</textarea></div>
+    <div class="field {{ 'field-error' if errors.meeting_score else '' }}"><label for="f-meeting_score">Meeting score, 1 to 10 <span class="optional">(optional)</span></label>
+      <p class="hint" id="f-meeting_score-hint">How useful was it? Agree one score together.</p>
+      {% if errors.meeting_score %}<p class="error-message" id="f-meeting_score-error"><span class="visually-hidden">Error:</span> {{ errors.meeting_score }}</p>{% endif %}
+      <select id="f-meeting_score" name="meeting_score" class="input-short" aria-describedby="f-meeting_score-hint"><option value="">Not scored</option>{% for n in range(1, 11) %}<option value="{{ n }}" {% if record.meeting_score == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-next_time">What would make next week's meeting better? <span class="optional">(optional)</span></label><textarea id="f-next_time" name="next_time" rows="2">{{ record.next_time or '' }}</textarea></div>
+    <button type="submit" class="button">Save the meeting record</button>
+  </form>
+  {% else %}
+    {% if record.meeting_score %}<p>Meeting score: {{ record.meeting_score }}/10.</p>{% endif %}
+    {% if record.decisions %}<p><strong>Decisions:</strong> {{ record.decisions }}</p>{% endif %}
+  {% endif %}
+  {% if scores %}
+  <h3>Meeting scores over time</h3>
+  <p>{{ scores.signal_text }}</p>
+  {% if scores.chart.points|length > 1 %}<div class="spc-wide">{{ spc_svg(scores, 560, 120, mini=True) }}</div>{% endif %}
+  <p class="muted small">Scores so far: {% for r in scores.rows %}{{ r.meeting_score }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

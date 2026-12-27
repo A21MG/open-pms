@@ -2,6 +2,7 @@
 {% block title %}My team, w/c {{ week.strftime('%d %b %Y') }}{% endblock %}
 {% block content %}
 <h1>My team <span class="subtitle">w/c {{ week.strftime('%d %b %Y') }}</span></h1>
+<p><a href="{{ url_for('meetings.meeting', team=team, week=week.isoformat()) }}" class="button button-secondary">This week's team meeting</a></p>
 {% include "weekly/_pickers.html" %}
 <div class="columns">
   <section class="panel" aria-labelledby="h-who">

@@ -558,7 +558,7 @@ def build():
              filter_label="Everything", folder_path="full_model",
              requested_by=None, requested_at=_dt(AS_OF - timedelta(days=1), 6), status="done",
              output_url="full_model/latest",
-             message="20 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
+             message="21 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
     ]
     data["export_jobs"] = [
         dict(job_code="EXP-FULL-NIGHTLY", job_name="Full data model, nightly", dataset="full_model", format="both",
@@ -634,7 +634,18 @@ def _improvement():
             week = date(2026, 7, 6) + timedelta(days=7 * i)
             checkins.append(dict(checkin_key=f"{key}|{week.isoformat()}", kr_key=key, week_start=week, confidence=v,
                                  note=notes.get((key, i))))
-    return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins)
+    scores = [6, 7, 7, 6, 8, 7, 8, 8, 7, 9, 8, 8, 9]
+    better = {0: "Start on time: we waited ten minutes for people.", 3: "Owners update the numbers before Monday.",
+              6: "Keep the problems section to the top three.", 9: "Go and see before we discuss the late returns."}
+    meetings = []
+    for i, sc in enumerate(scores):
+        week = date(2026, 7, 6) + timedelta(days=7 * i)
+        meetings.append(dict(meeting_key=f"ST-SDS-A|{week.isoformat()}", org_unit_key="ST-SDS-A", week_start=week,
+                             meeting_date=week + timedelta(days=1), facilitator_email=_email("jordan.hughes"),
+                             attendees="\n".join(_email(p) for p in ("jordan.hughes", "priya.shah", "tom.walsh",
+                                                                    "chloe.bennett")),
+                             notes=None, decisions=None, meeting_score=sc, next_time=better.get(i)))
+    return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins, team_meetings=meetings)
 
 
 TASKS = [
