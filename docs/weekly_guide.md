@@ -9,7 +9,7 @@
   - **Successes:** wins you've had or heard about.
   - **Communication:** anything that would help if more people knew.
   - **Workload:** light, manageable, heavy or overloaded.
-- **Wellbeing (private):** how you're doing, plus anything you'd like your line manager to know.
+- **Wellbeing (private):** how you're doing, plus anything you'd like your line manager to know. This only appears if your organisation has turned it on: it's off unless an admin turns it on.
   - Only your line manager sees your answer.
   - Your team only ever sees totals, and only once enough people have answered that week.
   - Your answer is never exported and never shown in the audit log.

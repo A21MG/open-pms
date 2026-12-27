@@ -9,6 +9,7 @@ Go to **Admin > Settings**.
 - **organisation_name:** shown in the header and on exports.
 - **fy_start_month:** the month your financial year starts (4 is April). This sets quarters and financial years everywhere.
 - **ay_start_month:** the month your academic year starts, if you use academic-year or term measures.
+- **wellbeing_enabled:** `no` (the default) or `yes`. The private weekly wellbeing check-in is health data, a special category under UK GDPR, so it's off until you turn it on. Do that only after your data protection impact assessment and staff consultation. Turning it off again hides it everywhere and stops new answers; answers already given are kept, not deleted.
 - **wellbeing_min_group_size:** team wellbeing totals are hidden until at least this many people answer. It can't be lower than 3, so individuals can't be identified.
 
 ## 2. Periods

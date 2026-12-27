@@ -34,6 +34,7 @@
           {% for code, text in workload %}<option value="{{ code }}" {% if update and update.workload == code %}selected{% endif %}>{{ text }}</option>{% endfor %}
         </select>
       </div>
+      {% if wellbeing_on %}
       <h3>Wellbeing (private)</h3>
       <p class="hint" id="f-wellbeing-hint">
         {% if manager %}Only your line manager sees your answer. Your team only ever sees totals, and only when enough people have answered.
@@ -51,6 +52,7 @@
         <label for="f-wellbeing_comments">Anything you want your line manager to know <span class="optional">(optional)</span></label>
         <textarea id="f-wellbeing_comments" name="wellbeing_comments" rows="3" {% if not can_edit %}disabled{% endif %}>{{ checkin.comments if checkin and checkin.comments else '' }}</textarea>
       </div>
+      {% endif %}
     </section>
 
     <section class="panel" aria-labelledby="h-tasks">

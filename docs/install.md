@@ -88,7 +88,7 @@ Once HTTPS works, set `OPENPMS_SECURE_COOKIES=1` and `OPENPMS_BEHIND_PROXY=1` (i
 | `OPENPMS_SMTP_FROM` | `openpms@localhost` | The From address on emails |
 | `OPENPMS_SMTP_STARTTLS` | `1` | Set to `0` only for a mail server that doesn't support encryption |
 
-Everything else, such as your organisation name, financial year start and wellbeing group size, is set in the app under **Admin > Settings**.
+Everything else, such as your organisation name, financial year start and whether the wellbeing check-in is turned on (it's off by default), is set in the app under **Admin > Settings**.
 
 ## Single sign-on (Google and Microsoft)
 

@@ -33,6 +33,7 @@
     </ul>
     {% else %}<p>Nothing shared yet this week.</p>{% endif %}
   </section>
+  {% if wellbeing_on %}
   <section class="panel" aria-labelledby="h-wellbeing">
     <h2 id="h-wellbeing">Team wellbeing</h2>
     {% if view.show_counts %}
@@ -53,5 +54,6 @@
     </ul>
     {% endif %}
   </section>
+  {% endif %}
 </div>
 {% endblock %}
