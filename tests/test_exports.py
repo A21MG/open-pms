@@ -209,7 +209,7 @@ class Snapshots(AppCase, unittest.TestCase):
         self.assertTrue((self.folder() / "quarter_pack" / "latest" / "prompt_quarterly_report.md").exists())
         self.assertEqual(sorted(p.name for p in full.iterdir()), ["2026-10-03", "latest"], "no temporary folders left")
         job = repo.get("export_jobs", "EXP-FULL-NIGHTLY")
-        self.assertTrue(job["last_run_status"].startswith("done: 17 tables"))
+        self.assertTrue(job["last_run_status"].startswith("done: 20 tables"))
         self.assertEqual(exports.run_due_jobs(repo, self.folder(), "default", today=date(2026, 10, 3), now=NOW), {},
                          "nothing due again the same day")
 

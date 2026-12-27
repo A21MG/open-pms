@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import error_summary %}
+{% block title %}Score my key results{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('improvement.index') }}">Improvement objectives</a></p>
+<h1>Score my key results <span class="subtitle">w/c {{ week.strftime('%d %b %Y') }}</span></h1>
+<p class="lead">For each key result: how confident are you that its prediction will come true? 0 to 3 is off track, 4 to 6 at risk, 7 to 10 on track. Be honest: a low score is how the team finds out where help is needed.</p>
+<p class="week-nav"><a href="{{ url_for('improvement.score', week=prev_week.isoformat()) }}">Previous week</a>
+  {% if next_week <= this_week %}<a href="{{ url_for('improvement.score', week=next_week.isoformat()) }}">Next week</a>{% endif %}</p>
+{{ error_summary(errors) }}
+{% if mine %}
+<form method="post" novalidate class="form">
+  {{ csrf_field() }}
+  <input type="hidden" name="week" value="{{ week.isoformat() }}">
+  {% for k in mine %}{% set e = existing.get(k.kr_key) %}{% set sname = 'score-' ~ k.kr_key %}
+  <fieldset class="field-group {{ 'field-error' if errors[sname] else '' }}">
+    <legend>{{ k.kr_name }}</legend>
+    <p class="hint" id="h-{{ k.kr_key }}">{{ active[k.objective_key].objective_name }}. Prediction: {{ k.prediction }}</p>
+    {% if errors[sname] %}<p class="error-message" id="f-{{ sname }}-error"><span class="visually-hidden">Error:</span> {{ errors[sname] }}</p>{% endif %}
+    <div class="field">
+      <label for="f-{{ sname }}">Confidence, 0 to 10</label>
+      {% set val = form.get(sname, e.confidence|string if e else '') %}
+      <select id="f-{{ sname }}" name="{{ sname }}" class="input-short" aria-describedby="h-{{ k.kr_key }}">
+        <option value="">Not scored</option>
+        {% for n in range(0, 11) %}<option value="{{ n }}" {% if val == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-note-{{ k.kr_key }}">What changed this week <span class="optional">(optional)</span></label>
+      <input type="text" id="f-note-{{ k.kr_key }}" name="note-{{ k.kr_key }}" value="{{ form.get('note-' ~ k.kr_key, e.note if e and e.note else '') }}">
+    </div>
+  </fieldset>
+  {% endfor %}
+  {% if week <= this_week and role != 'viewer' %}<button type="submit" class="button">Save scores</button>{% endif %}
+</form>
+{% else %}
+<p>You don't own any key results in an active objective.</p>
+{% endif %}
+{% endblock %}

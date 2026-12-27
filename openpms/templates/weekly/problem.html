@@ -9,6 +9,9 @@
 <form method="post" novalidate class="form">
   {{ csrf_field() }}
   <input type="hidden" name="week" value="{{ week or '' }}">
+  {% if not code %}<input type="hidden" name="source" value="{{ item.source or 'raised' }}"><input type="hidden" name="source_key" value="{{ item.source_key or '' }}">{% endif %}
+  {% if links.source_measure %}<p class="notice">Raised from a signal on <a href="{{ url_for('scorecards.chart', measure=links.source_measure.measure_code) }}">{{ links.source_measure.measure_name }}</a>. Look at the chart before deciding what to do.</p>{% endif %}
+  {% if links.source_kr %}<p class="notice">Raised from key result <a href="{{ url_for('improvement.objective', key=links.source_kr.objective_key) }}">{{ links.source_kr.kr_name }}</a>, scored 6 or less.</p>{% endif %}
   {{ text('problem_title', 'Short title', item.problem_title, errors, disabled=not can_edit) }}
   {{ text('problem_statement', 'Problem statement', item.problem_statement, errors, hint='What is the problem, and what is it affecting?', area=True, disabled=not can_edit) }}
   {{ select('org_unit_key', 'Team', teams, item.org_unit_key, errors, disabled=not can_edit) }}
@@ -17,6 +20,15 @@
   {{ select('problem_owner', 'Problem owner', people, item.problem_owner, errors, blank='Not set', disabled=not can_edit) }}
   {{ text('target_resolution_date', 'Target resolution date', item.target_resolution_date, errors, optional=True, type='date', disabled=not can_edit) }}
   {{ select('contributes_to', 'Affects', contrib_options, contrib, errors, hint='The theme, programme, objective or measure it affects.', blank='Nothing specific', disabled=not can_edit) }}
+  <fieldset class="field-group">
+    <legend>Understand it before solving it</legend>
+    <p class="hint">Most problems come from the way the work is designed, not from people. Go to where the work happens and look before deciding what to change.</p>
+    {{ select('cause_type', 'Kind of cause', causes, item.cause_type, errors, blank='Not looked at yet', disabled=not can_edit) }}
+    {{ text('go_and_see', 'What we saw where the work is done', item.go_and_see, errors, optional=True, area=True, disabled=not can_edit) }}
+    {{ text('root_cause', 'Root cause', item.root_cause, errors, hint='Ask why, and why again, until you reach something in the process you can change. It usually takes about five whys.', optional=True, area=True, disabled=not can_edit) }}
+    {{ text('countermeasure', 'Countermeasure', item.countermeasure, errors, hint='What will be changed to deal with the cause. Needed before closing a problem in the process.', optional=True, area=True, disabled=not can_edit) }}
+    {{ text('check_result', 'Did it work?', item.check_result, errors, hint='What happened after the change, and how you know: for example, the chart shows a new phase. Needed before closing a problem in the process.', optional=True, area=True, disabled=not can_edit) }}
+  </fieldset>
   {{ select('status', 'Status', [('open', 'Open'), ('closed', 'Closed')], item.status, errors, disabled=not can_edit) }}
   {{ text('resolution', 'Resolution', item.resolution, errors, hint='How it was resolved. Needed before you close it.', optional=True, area=True, disabled=not can_edit) }}
   {{ text('notes', 'Notes', item.notes, errors, optional=True, area=True, disabled=not can_edit) }}
@@ -24,4 +36,14 @@
   {% if can_edit %}<div class="actions"><button type="submit" class="button">Save problem</button>
   <a href="{{ url_for('weekly.my_week', week=week, team=item.org_unit_key) }}">Cancel</a></div>{% endif %}
 </form>
+{% if code %}
+<h2>Tasks for this problem</h2>
+{% if links.tasks %}
+<ul class="items">{% for t in links.tasks %}
+  <li class="item"><p class="item-title"><a href="{{ url_for('weekly.task', code=t.task_code) }}">{{ t.task_code }}: {{ t.task_name }}</a></p>
+    <p class="item-meta">{{ t.status|capitalize }}{% if t.assigned_to %}, {{ names.get(t.assigned_to, t.assigned_to) }}{% endif %}</p></li>{% endfor %}
+</ul>
+{% else %}<p>No tasks yet. One problem can need several.</p>{% endif %}
+{% if can_edit %}<p><a href="{{ url_for('weekly.new_task', problem=code, week=week) }}" class="button button-secondary">Add a task for this problem</a></p>{% endif %}
+{% endif %}
 {% endblock %}

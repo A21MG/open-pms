@@ -170,3 +170,11 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.95em; backgr
 .howto { margin: 1.5rem 0; }
 .howto summary { cursor: pointer; font-weight: 600; }
 .panel-gap { margin: 1rem 0; }
+
+/* Improvement and lean problem solving */
+.field-group { border-left: 4px solid var(--c-border); padding-left: 1rem; margin: 1.5rem 0; max-width: 42rem; }
+.field-group legend { font-size: 1.1rem; }
+.tag-warn { border-color: #8a5300; color: #8a5300; font-weight: 600; }
+.pdsa h3 { margin: 1rem 0 0.25rem; font-size: 1.05rem; }
+.pdsa p { max-width: 50rem; }
+.spc-wide .spc-mini { max-width: 35rem; }

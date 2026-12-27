@@ -17,6 +17,7 @@
           <li><a href="{{ url_for('web.home') }}" {% if request.endpoint == 'web.home' %}aria-current="page"{% endif %}>Home</a></li>
           <li><a href="{{ url_for('measures.home') }}" {% if request.blueprint == 'measures' %}aria-current="page"{% endif %}>Measures</a></li>
           <li><a href="{{ url_for('scorecards.index') }}" {% if request.blueprint == 'scorecards' %}aria-current="page"{% endif %}>Scorecards</a></li>
+          <li><a href="{{ url_for('improvement.index') }}" {% if request.blueprint == 'improvement' %}aria-current="page"{% endif %}>Improvement</a></li>
           <li><a href="{{ url_for('weekly.my_week') }}" {% if request.endpoint in ('weekly.my_week', 'weekly.task', 'weekly.new_task', 'weekly.problem', 'weekly.new_problem') %}aria-current="page"{% endif %}>My week</a></li>
           <li><a href="{{ url_for('weekly.my_team') }}" {% if request.endpoint == 'weekly.my_team' %}aria-current="page"{% endif %}>My team</a></li>
           <li><a href="{{ url_for('exports.index') }}" {% if request.blueprint == 'exports' %}aria-current="page"{% endif %}>Exports</a></li>

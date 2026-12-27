@@ -93,13 +93,14 @@ def create_app(config=None):
     app.jinja_env.filters["fmt"] = fmt
     app.jinja_env.globals["version"] = __version__
 
-    from . import admin, auth, exports_web, measures, scorecards, security, sso, web, weekly
+    from . import admin, auth, exports_web, improvement, measures, scorecards, security, sso, web, weekly
     security.init_app(app)
     auth.init_app(app)
     app.register_blueprint(web.bp)
     app.register_blueprint(weekly.bp)
     app.register_blueprint(measures.bp)
     app.register_blueprint(scorecards.bp)
+    app.register_blueprint(improvement.bp)
     app.register_blueprint(exports_web.bp)
     app.register_blueprint(exports_web.data_bp)
 

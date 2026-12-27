@@ -558,7 +558,7 @@ def build():
              filter_label="Everything", folder_path="full_model",
              requested_by=None, requested_at=_dt(AS_OF - timedelta(days=1), 6), status="done",
              output_url="full_model/latest",
-             message="17 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
+             message="20 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
     ]
     data["export_jobs"] = [
         dict(job_code="EXP-FULL-NIGHTLY", job_name="Full data model, nightly", dataset="full_model", format="both",
@@ -591,7 +591,50 @@ def build():
              active=True)
         for n, (sc, section, code) in enumerate(items)]
     data["chart_phases"] = []
+    data.update(_improvement())
     return data
+
+
+def _improvement():
+    """Improvement objectives for the quarter that has just ended (Q2)."""
+    q = "Q-2026-27-Q2"
+    objectives = [
+        dict(objective_key="IMP-0001", objective_name="Residents get help into work sooner", org_unit_key="ST-SDS-A",
+             owner_email=_email("jordan.hughes"), quarter_key=q, status="active",
+             purpose="People out of work told us they waited weeks for a first appointment."),
+        dict(objective_key="IMP-0002", objective_name="Colleagues get the data they need, first time",
+             org_unit_key="TM-DATA", owner_email=_email("nadia.hassan"), quarter_key=q, status="active",
+             purpose="A third of data requests came back for rework because the question wasn't clear."),
+    ]
+    krs = [
+        dict(kr_key="KR-00001", objective_key="IMP-0001", kr_name="Residents supported into work reach 450 a month",
+             measure_code="PM-0002", owner_email=_email("priya.shah"), sort_order=1, active=True,
+             method="Weekly drop-in sessions in three jobcentres, instead of referral-only appointments.",
+             prediction="The monthly figure shifts above 450 by September, shown as a new phase on the chart.",
+             decision=None, learning=None),
+        dict(kr_key="KR-00002", objective_key="IMP-0001", kr_name="Councils send their returns by the 10th",
+             measure_code=None, owner_email=_email("priya.shah"), sort_order=2, active=True,
+             method="A shared return template, and a reminder on the 5th of each month.",
+             prediction="All three late councils send by the 10th from August.",
+             decision="adopt", learning="Two councils now send by the 8th, and the third by the 10th. The template is now the standard."),
+        dict(kr_key="KR-00003", objective_key="IMP-0002", kr_name="Data requests completed within the agreed time",
+             measure_code="PM-0019", owner_email=_email("nadia.hassan"), sort_order=1, active=True,
+             method="Triage every request when it arrives, and ask one clarifying question before starting.",
+             prediction="Above 95% every week from August.",
+             decision="adapt", learning="Rework fell, but triage adds a day to simple requests. Next quarter we test a fast lane for them."),
+    ]
+    scores = {"KR-00001": [5, 5, 6, 6, 5, 4, 4, 5, 4, 4, 3, 4, 4],
+              "KR-00002": [4, 5, 6, 7, 8, 8, 9, 9, 10, 10, 10, 10, 10],
+              "KR-00003": [6, 6, 7, 7, 7, 8, 7, 7, 8, 8, 7, 8, 8]}
+    notes = {("KR-00001", 10): "Two jobcentres started the drop-ins late; the third hasn't started.",
+             ("KR-00002", 4): "Template agreed with all three councils."}
+    checkins = []
+    for key, vals in scores.items():
+        for i, v in enumerate(vals):
+            week = date(2026, 7, 6) + timedelta(days=7 * i)
+            checkins.append(dict(checkin_key=f"{key}|{week.isoformat()}", kr_key=key, week_start=week, confidence=v,
+                                 note=notes.get((key, i))))
+    return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins)
 
 
 TASKS = [
@@ -681,4 +724,22 @@ def _weekly_work(rng):
                              status=status, closed_date=closed,
                              resolution="Fixed at source and a check added to the monthly routine." if closed else None,
                              contributes_to_type=ctype, contributes_to_key=ckey, notes=None))
+    # Lean problem solving on a few of the problems, and tasks linked to them.
+    lean = {
+        "PRB-00001": dict(cause_type="common",
+                          go_and_see="Sat with two council teams: each builds its return by hand from three systems.",
+                          root_cause="There is no shared template, so each council builds the return differently and late.",
+                          countermeasure="A shared return template, and a reminder on the 5th of each month."),
+        "PRB-00002": dict(cause_type="unknown"),
+        "PRB-00008": dict(cause_type="special", root_cause="The depot's code changed in the operator's system.",
+                          countermeasure="Map the new depot code in the extract.",
+                          check_result="The extract has included every depot for four weeks since."),
+    }
+    for prob in problems:
+        prob.update(dict(source="raised", source_key=None, cause_type=None, go_and_see=None, root_cause=None,
+                         countermeasure=None, check_result=None), **lean.get(prob["problem_code"], {}))
+    links = {"Chase providers for September job starts": "PRB-00001",
+             "Write up the North depot data fix": "PRB-00008"}
+    for t in tasks:
+        t.update(problem_code=links.get(t["task_name"]), kr_key=None)
     return dict(weekly_updates=updates, wellbeing_checkins=wellbeing, tasks=tasks, problems=problems)

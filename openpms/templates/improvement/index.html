@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "improvement/_kr_status.html" import confidence %}
+{% block title %}Improvement{% endblock %}
+{% block content %}
+<h1>Improvement objectives</h1>
+<p class="lead">Each objective is tested with key results. Every key result says what will change (the method) and what we expect to see (the prediction), is scored each week on how confident we are, and ends with a decision: adopt, adapt or abandon.</p>
+<form method="get" class="search">
+  <label for="f-quarter">Quarter</label>
+  <select id="f-quarter" name="quarter">{% for q in quarters %}<option value="{{ q.period_key }}" {% if quarter and q.period_key == quarter.period_key %}selected{% endif %}>{{ q.period_label }}</option>{% endfor %}</select>
+  <button type="submit" class="button button-secondary">Show</button>
+</form>
+<div class="actions">
+  {% if role in ('admin', 'standard') %}<a href="{{ url_for('improvement.edit_objective') }}" class="button">Add an objective</a>{% endif %}
+  {% if mine %}<a href="{{ url_for('improvement.score') }}" class="button button-secondary">Score my key results</a>{% endif %}
+</div>
+
+{% for o, krs in views %}
+<section class="panel panel-gap" aria-labelledby="h-{{ o.objective_key }}">
+  <h2 id="h-{{ o.objective_key }}"><a href="{{ url_for('improvement.objective', key=o.objective_key) }}">{{ o.objective_name }}</a>{% if o.status == 'closed' %} <span class="tag">Closed</span>{% endif %}</h2>
+  <p class="muted">{{ teams.get(o.org_unit_key, 'Whole organisation') if o.org_unit_key else 'Whole organisation' }}. Led by {{ names.get(o.owner_email, o.owner_email) }}.</p>
+  {% if krs %}
+  <div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">Key results for {{ o.objective_name }}</caption>
+    <thead><tr><th scope="col">Key result</th><th scope="col">Confidence</th><th scope="col">What the measure shows</th><th scope="col">Decision</th></tr></thead>
+    <tbody>{% for v in krs %}
+      <tr><th scope="row">{{ v.kr.kr_name }}<br><span class="muted small">{{ names.get(v.kr.owner_email, v.kr.owner_email) }}</span></th>
+        <td>{{ confidence(v) }}</td>
+        <td>{% if v.chart %}{{ v.chart.signal_text }}{% else %}<span class="muted">No measure linked</span>{% endif %}</td>
+        <td>{{ v.kr.decision|capitalize if v.kr.decision else 'Not decided yet' }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p>No key results yet.</p>{% endif %}
+</section>
+{% else %}
+<p>No improvement objectives for {{ quarter.period_label if quarter else 'this quarter' }}.</p>
+{% endfor %}
+{% endblock %}

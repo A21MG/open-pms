@@ -12,8 +12,8 @@
   <h2 id="h-agenda">For the team meeting</h2>
   {% if concerns or others %}
   <ul>
-    {% for it, s in concerns %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Ask why, and go and see.</li>{% endfor %}
-    {% for it, s in others %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Find out what changed, so it can be kept.</li>{% endfor %}
+    {% for it, s in concerns %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Ask why, and go and see.{% if role in ('admin', 'standard') %} <a href="{{ url_for('weekly.new_problem', measure=s.measure.measure_code) }}">Raise a problem<span class="visually-hidden"> about {{ s.measure.measure_name }}</span></a>{% endif %}</li>{% endfor %}
+    {% for it, s in others %}<li><strong>{{ s.measure.measure_name }}:</strong> {{ s.signal_text }} Find out what changed, so it can be kept.{% if role in ('admin', 'standard') %} <a href="{{ url_for('weekly.new_problem', measure=s.measure.measure_code) }}">Look into it<span class="visually-hidden"> ({{ s.measure.measure_name }})</span></a>{% endif %}</li>{% endfor %}
   </ul>
   {% else %}
   <p>No signals. Every measure is within its normal range, so there's nothing to react to this time. Improving any of them means changing the process, not chasing the number.</p>

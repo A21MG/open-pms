@@ -44,6 +44,10 @@ PRIORITIES = ["must", "should", "could"]
 TASK_STATUSES = ["open", "complete", "cancelled"]
 PROBLEM_STATUSES = ["open", "closed"]
 LEVELS = ["low", "medium", "high"]
+PROBLEM_SOURCES = ["raised", "signal", "key_result"]
+CAUSE_TYPES = ["special", "common", "unknown"]
+OBJECTIVE_STATUSES = ["active", "closed"]
+KR_DECISIONS = ["adopt", "adapt", "abandon"]
 CONTRIBUTES_TO_TYPES = ["group", "measure"]
 LOOKUP_TYPES = ["category", "data_source"]
 EXPORT_DATASETS = ["full_model", "measures", "weekly_work", "quarter_pack"]
@@ -350,6 +354,8 @@ LISTS = [
             Col("completed_by", "text", "Who completed it.", ref="people.email"),
             Col("completed_date", "date", "When it was completed or cancelled.", indexed=True),
             Col("notes", "note", "Notes."),
+            Col("problem_code", "text", "The problem this task helps solve, if any. One problem can have several tasks.", indexed=True, ref="problems.problem_code"),
+            Col("kr_key", "text", "The key result this task tests, if any.", indexed=True, ref="key_results.kr_key"),
         ],
     ),
     ListDef(
@@ -372,6 +378,54 @@ LISTS = [
             Col("contributes_to_type", "choice", "group or measure. Blank if it doesn't contribute to anything specific.", choices=CONTRIBUTES_TO_TYPES),
             Col("contributes_to_key", "text", "group_key or measure_code affected.", indexed=True),
             Col("notes", "note", "Context."),
+            Col("source", "choice", "raised (by someone), signal (from a process behaviour chart) or key_result (a key result scored 6 or less).", choices=PROBLEM_SOURCES),
+            Col("source_key", "text", "The measure_code or kr_key it came from, if any.", indexed=True),
+            Col("cause_type", "choice", "special (something unusual happened: find it and deal with it), common (the way the work is designed: change the process) or unknown (not yet understood).", choices=CAUSE_TYPES),
+            Col("go_and_see", "note", "What was seen where the work is actually done."),
+            Col("root_cause", "note", "The cause underneath, e.g. from asking why five times."),
+            Col("countermeasure", "note", "What will be changed to deal with the cause."),
+            Col("check_result", "note", "Whether the countermeasure worked, and the evidence (for example the chart afterwards)."),
+        ],
+    ),
+    ListDef(
+        "improvement_objectives", "weekly_work",
+        "Improvement objectives for a quarter, run as plan-do-study-act cycles. Their key results say how we'll know they worked.",
+        "objective_key", "Key, e.g. IMP-0001. Unique.",
+        [
+            Col("objective_name", "text", "Where we want to be, in plain words.", required=True),
+            Col("purpose", "note", "Why it matters to the people we serve."),
+            Col("org_unit_key", "text", "Team. Blank for an organisation-wide objective.", indexed=True, ref="org_units.org_unit_key"),
+            Col("owner_email", "text", "Who leads it.", required=True, indexed=True, ref="people.email"),
+            Col("quarter_key", "text", "The quarter it runs in (a quarterly period).", required=True, indexed=True, ref="periods.period_key"),
+            Col("status", "choice", "active or closed.", required=True, choices=OBJECTIVE_STATUSES, default="active", indexed=True),
+        ],
+    ),
+    ListDef(
+        "key_results", "weekly_work",
+        "How we'll know an improvement objective worked. Each is a small experiment: a method, a prediction, weekly confidence and a decision at the end.",
+        "kr_key", "Key, e.g. KR-00001. Unique.",
+        [
+            Col("objective_key", "text", "Improvement objective.", required=True, indexed=True, ref="improvement_objectives.objective_key"),
+            Col("kr_name", "text", "What would show it worked, e.g. Housing reviews completed within 10 days.", required=True),
+            Col("measure_code", "text", "A measure that shows progress, if there is one. Its process behaviour chart appears beside the key result.", indexed=True, ref="measures.measure_code"),
+            Col("method", "note", "By what method? What will we change in the way the work is done?", required=True),
+            Col("prediction", "note", "What do we expect to see, and by when?", required=True),
+            Col("owner_email", "text", "Who scores it each week.", required=True, indexed=True, ref="people.email"),
+            Col("decision", "choice", "At the end: adopt (it worked, make it standard), adapt (change it and test again) or abandon (it didn't work).", choices=KR_DECISIONS),
+            Col("learning", "note", "What we learned, whatever the decision."),
+            Col("sort_order", "integer", "Order under the objective."),
+            Col("active", "bool", "Inactive key results are hidden.", default=True),
+        ],
+    ),
+    ListDef(
+        "kr_checkins", "weekly_work",
+        "Weekly confidence scores for key results: how likely the owner thinks the prediction is to come true.",
+        "checkin_key", "kr_key|week_start. Unique.",
+        [
+            Col("kr_key", "text", "Key result.", required=True, indexed=True, ref="key_results.kr_key"),
+            Col("week_start", "date", "Monday of the week.", required=True, indexed=True),
+            Col("confidence", "integer", "0 to 10: how confident the owner is that the prediction will come true. 0 to 3 off track, 4 to 6 at risk, 7 to 10 on track.", required=True),
+            Col("note", "note", "What changed this week."),
         ],
     ),
     # ------------------------------------------------------------------
