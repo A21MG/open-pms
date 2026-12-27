@@ -12,18 +12,6 @@
     <div class="wrap header-row">
       <a class="brand" href="{{ url_for('web.home') }}">{{ org_name or "Open PMS" }}</a>
       {% if person %}
-      <nav aria-label="Main">
-        <ul class="nav">
-          <li><a href="{{ url_for('web.home') }}" {% if request.endpoint == 'web.home' %}aria-current="page"{% endif %}>Home</a></li>
-          <li><a href="{{ url_for('measures.home') }}" {% if request.blueprint == 'measures' %}aria-current="page"{% endif %}>Measures</a></li>
-          <li><a href="{{ url_for('scorecards.index') }}" {% if request.blueprint == 'scorecards' %}aria-current="page"{% endif %}>Scorecards</a></li>
-          <li><a href="{{ url_for('improvement.index') }}" {% if request.blueprint == 'improvement' %}aria-current="page"{% endif %}>Improvement</a></li>
-          <li><a href="{{ url_for('weekly.my_week') }}" {% if request.endpoint in ('weekly.my_week', 'weekly.task', 'weekly.new_task', 'weekly.problem', 'weekly.new_problem') %}aria-current="page"{% endif %}>My week</a></li>
-          <li><a href="{{ url_for('weekly.my_team') }}" {% if request.endpoint == 'weekly.my_team' %}aria-current="page"{% endif %}>My team</a></li>
-          <li><a href="{{ url_for('exports.index') }}" {% if request.blueprint == 'exports' %}aria-current="page"{% endif %}>Exports</a></li>
-          {% if role == 'admin' %}<li><a href="{{ url_for('admin.index') }}" {% if request.blueprint == 'admin' %}aria-current="page"{% endif %}>Admin</a></li>{% endif %}
-        </ul>
-      </nav>
       <form method="post" action="{{ url_for('auth.logout') }}" class="signout">
         {{ csrf_field() }}
         <span class="who">{{ person.display_name }}</span>
@@ -31,6 +19,22 @@
       </form>
       {% endif %}
     </div>
+    {% if person %}
+    <div class="nav-row">
+      <nav aria-label="Main" class="wrap">
+        <ul class="nav">
+          <li><a href="{{ url_for('web.home') }}" {% if request.endpoint == 'web.home' %}aria-current="page"{% endif %}>Home</a></li>
+          <li><a href="{{ url_for('measures.home') }}" {% if request.blueprint == 'measures' %}aria-current="page"{% endif %}>Measures</a></li>
+          <li><a href="{{ url_for('scorecards.index') }}" {% if request.blueprint == 'scorecards' %}aria-current="page"{% endif %}>Scorecards</a></li>
+          <li><a href="{{ url_for('improvement.index') }}" {% if request.blueprint == 'improvement' %}aria-current="page"{% endif %}>Improvement</a></li>
+          <li><a href="{{ url_for('weekly.my_week') }}" {% if request.endpoint in ('weekly.my_week', 'weekly.task', 'weekly.new_task', 'weekly.problem', 'weekly.new_problem') %}aria-current="page"{% endif %}>My week</a></li>
+          <li><a href="{{ url_for('weekly.my_team') }}" {% if request.endpoint == 'weekly.my_team' or request.blueprint == 'meetings' %}aria-current="page"{% endif %}>My team</a></li>
+          <li><a href="{{ url_for('exports.index') }}" {% if request.blueprint == 'exports' %}aria-current="page"{% endif %}>Exports</a></li>
+          {% if role == 'admin' %}<li><a href="{{ url_for('admin.index') }}" {% if request.blueprint == 'admin' %}aria-current="page"{% endif %}>Admin</a></li>{% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
   </header>
   <main id="main" class="wrap" tabindex="-1">
     {% with messages = get_flashed_messages(with_categories=true) %}
