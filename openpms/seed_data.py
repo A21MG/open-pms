@@ -558,7 +558,7 @@ def build():
              filter_label="Everything", folder_path="full_model",
              requested_by=None, requested_at=_dt(AS_OF - timedelta(days=1), 6), status="done",
              output_url="full_model/latest",
-             message="14 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
+             message="17 tables written.", completed_at=_dt(AS_OF - timedelta(days=1), 6, 9)),
     ]
     data["export_jobs"] = [
         dict(job_code="EXP-FULL-NIGHTLY", job_name="Full data model, nightly", dataset="full_model", format="both",
@@ -571,6 +571,26 @@ def build():
              frequency="quarterly", run_day=10, folder_path="quarter_pack", keep_history=True, active=True,
              last_run_at=None, last_run_status=None),
     ]
+    data["scorecards"] = [
+        dict(scorecard_key="SC-0001", scorecard_name="Corporate performance scorecard", org_unit_key=None,
+             owner_email=_email("sam.patel"), active=True,
+             purpose="Help residents into good work and secure homes, and run services they can rely on."),
+        dict(scorecard_key="SC-0002", scorecard_name="Data and insight team scorecard", org_unit_key="TM-DATA",
+             owner_email=_email("nadia.hassan"), active=True,
+             purpose="Give colleagues the data they need, when they need it, first time."),
+    ]
+    layout = [("SC-0001", "Jobs and skills", ["PM-0002", "PM-0004", "PM-0021"]),
+              ("SC-0001", "Homes", ["PM-0007", "PM-0022"]),
+              ("SC-0001", "Transport", ["PM-0009", "PM-0010"]),
+              ("SC-0001", "Running the organisation", ["PM-0011", "PM-0012", "PM-0013"]),
+              ("SC-0002", "Flow", ["PM-0019", "PM-0012"]),
+              ("SC-0002", "Demand", ["PM-0011"])]
+    items = [(sc, section, code) for sc, section, codes in layout for code in codes]
+    data["scorecard_measures"] = [
+        dict(item_key=f"{sc}|{code}", scorecard_key=sc, measure_code=code, section=section, sort_order=10 * (n + 1),
+             active=True)
+        for n, (sc, section, code) in enumerate(items)]
+    data["chart_phases"] = []
     return data
 
 

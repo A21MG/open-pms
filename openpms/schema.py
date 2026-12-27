@@ -187,6 +187,41 @@ LISTS = [
         ],
     ),
     ListDef(
+        "scorecards", "measures",
+        "A team's short list of the measures it looks at every week or month, shown as process behaviour charts.",
+        "scorecard_key", "Key, e.g. SC-0001. Unique.",
+        [
+            Col("scorecard_name", "text", "Name, e.g. Leadership team scorecard.", required=True),
+            Col("org_unit_key", "text", "Team that uses it. Blank for an organisation-wide scorecard.", indexed=True, ref="org_units.org_unit_key"),
+            Col("owner_email", "text", "Who looks after it.", ref="people.email"),
+            Col("purpose", "note", "What the team is for, from the point of view of the people it serves. The measures should tell you how well that purpose is met."),
+            Col("active", "bool", "Inactive scorecards are hidden.", default=True, indexed=True),
+        ],
+    ),
+    ListDef(
+        "scorecard_measures", "measures",
+        "Which measures appear on which scorecard, in what order.",
+        "item_key", "scorecard_key|measure_code. Unique.",
+        [
+            Col("scorecard_key", "text", "Scorecard.", required=True, indexed=True, ref="scorecards.scorecard_key"),
+            Col("measure_code", "text", "Measure.", required=True, indexed=True, ref="measures.measure_code"),
+            Col("section", "text", "Optional heading to group measures under, e.g. Demand or Flow."),
+            Col("sort_order", "integer", "Order on the scorecard."),
+            Col("active", "bool", "Inactive rows are hidden from the scorecard.", default=True),
+        ],
+    ),
+    ListDef(
+        "chart_phases", "measures",
+        "Points where a measure's process changed, so its chart limits are worked out again from there.",
+        "phase_key", "measure_code|period_key. Unique.",
+        [
+            Col("measure_code", "text", "Measure.", required=True, indexed=True, ref="measures.measure_code"),
+            Col("period_key", "text", "First period of the new phase.", required=True, ref="periods.period_key"),
+            Col("reason", "note", "What changed, e.g. new triage process from this month.", required=True),
+            Col("active", "bool", "Inactive phases are ignored.", default=True),
+        ],
+    ),
+    ListDef(
         "submissions", "measures",
         "One row per measure per period. Created as not_started when the period ends.",
         "submission_key", "measure_code|period_key. Unique.",

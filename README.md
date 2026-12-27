@@ -3,12 +3,13 @@
 Free, open-source performance management for public bodies, charities and teams of any size.
 
 - **Measures** with targets, RAG and a proper approval trail: updaters enter values, approvers approve or return them with a comment, and every change is recorded.
+- **Scorecards with process behaviour charts:** each team's top measures, with real signals told apart from normal variation, so meetings deal with what has actually changed.
 - **Weekly updates:** a quick daily or weekly log of tasks, problems, successes and workload. Quarterly reports can then be drafted from what was logged, instead of a scramble every quarter.
 - **Tidy exports** that work straight away in Excel, LibreOffice, Power BI, Metabase or any AI tool, with a data dictionary, a README for AI, scheduled snapshots and live data links.
 
 It runs anywhere: one small Docker container, or plain Python, with SQLite or PostgreSQL. People sign in with a password, or with their Google or Microsoft account. There's no licence fee and no cloud account to sign up for. Your data stays on your own server.
 
-> **Status: ready to try.** All five phases are done: the foundation, weekly updates, the measures workflow, exports and hardening. It hasn't had an independent security or accessibility review yet, so try it with test data first.
+> **Status: ready to try.** Phases 1 to 6 are done: the foundation, weekly updates, the measures workflow, exports, hardening and scorecards. It hasn't had an independent security or accessibility review yet, so try it with test data first.
 
 ## Principles
 
@@ -56,10 +57,11 @@ Then open http://localhost:8000/setup. Enter the setup code from the log, name y
 | `openpms/admin.py`, `openpms/templates/` | Plain, accessible web pages. There's no JavaScript framework. |
 | `openpms/weekly.py` | My week, tasks, problems and My team |
 | `openpms/measures.py`, `openpms/measures_service.py` | Measures pages, and the bridge that runs the tested workflow rules against the database in one transaction |
+| `openpms/spc.py`, `openpms/scorecards.py` | Process behaviour charts (limits, signal rules, whether a target is reachable) and the scorecard pages |
 | `openpms/mail.py` | Optional email notifications |
 | `openpms/sso.py` | Optional Google and Microsoft sign-in |
 | `openpms/exports.py`, `openpms/exports_web.py` | Export datasets, CSV and Excel writers, the README for AI and quarterly prompt, scheduled snapshots and data links |
-| `tests/` | 147 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
+| `tests/` | 167 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
 
 The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, so it's easy to look after.
 
@@ -72,6 +74,9 @@ The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, s
 | 3. Measures | Entering values, review, return with comments, versions, reopening, RAG, reminders, setting targets across a range, email notifications | **Done**: [guide](docs/measures_guide.md) |
 | 4. Exports | CSV and Excel with a data dictionary, a README for AI tools, scheduled snapshots, the quarterly report pack and prompt, and a read-only data link for BI tools | **Done**: [guide](docs/exports_guide.md) |
 | 5. Hardening | Google and Microsoft sign-in, PostgreSQL, tests at volume, a backup tool, an accessibility checklist, and hosting several organisations on one installation | **Done**: [install](docs/install.md), [performance](docs/performance.md), [accessibility](docs/accessibility.md) |
+| 6. Scorecards | Team scorecards with process behaviour charts, signal rules, target capability and phases | **Done**: [guide](docs/scorecards_guide.md) |
+| 7. Improvement and issues | Objectives run as plan-do-study-act cycles, and issues with cause, root cause and countermeasures | Next |
+| 8. Team meeting | A weekly meeting page that prepares itself from the data, a meeting record and score, and a quarterly learning review | |
 
 ## Accessibility
 

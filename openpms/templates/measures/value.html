@@ -3,6 +3,7 @@
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('measures.home') }}">Measures</a></p>
 <h1>{{ measure.measure_name }} <span class="subtitle">{{ period.period_label }}. {{ status_text[sub.status] }}{% if sub.expected_by %}. Expected by {{ sub.expected_by|fmt }}{% endif %}</span></h1>
+{% if measure.unit in ("number", "percent", "gbp", "count") %}<p><a href="{{ url_for('scorecards.chart', measure=measure.measure_code) }}">See this measure as a process behaviour chart</a></p>{% endif %}
 {% if sub.approved_version and sub.status != 'approved' %}
   <div class="notice" role="status">A corrected version is in progress. Reports still show approved version {{ sub.approved_version }} until a new one is approved.</div>
 {% endif %}

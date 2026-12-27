@@ -103,6 +103,10 @@ def table_rules(repo, table, values, key):
     if table == "periods" and values.get("start_date") and values.get("end_date"):
         if values["end_date"] < values["start_date"]:
             e["end_date"] = "The end date must be on or after the start date."
+    if table == "chart_phases" and values.get("measure_code") and values.get("period_key"):
+        m, per = repo.get("measures", values["measure_code"]), repo.get("periods", values["period_key"])
+        if m and per and per["period_type"] != m["frequency"]:
+            e["period_key"] = f"Choose a {m['frequency'].replace('_', ' ')} period: that's how often this measure is reported."
     if table == "export_jobs":
         from .exports import FOLDER_NAME
         if values.get("folder_path") and not FOLDER_NAME.match(values["folder_path"]):

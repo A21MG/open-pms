@@ -121,6 +121,10 @@ def build(conn, org):
                         ("submission_versions", versions), ("reference_values", refs), ("rpt_values", rpt),
                         ("audit_log", audit)):
         bulk(conn, org, table, rows)
+    bulk(conn, org, "scorecards", [dict(scorecard_key="SC-0001", scorecard_name="Leadership scorecard", active=True)])
+    bulk(conn, org, "scorecard_measures", [dict(item_key=f"SC-0001|PM-{i:04d}", scorecard_key="SC-0001",
+                                                 measure_code=f"PM-{i:04d}", sort_order=i, active=True)
+                                            for i in range(1, 11)])
 
     updates, tasks, problems = [], [], []
     week = date(2026, 3, 30)
@@ -227,6 +231,8 @@ class Scale(unittest.TestCase):
             (updater, "/week?week=2026-09-21", "My week"),
             (admin, "/team?week=2026-09-21&team=TM-00", "My team"),
             (admin, "/exports/", "Exports page"),
+            (admin, "/scorecards/view?key=SC-0001", "Scorecard: 10 measures with charts"),
+            (admin, "/scorecards/chart?measure=PM-0001", "One process behaviour chart"),
         ]
         for client, url, what in pages:
             r = self.timed(what, lambda c=client, u=url: c.get(u))

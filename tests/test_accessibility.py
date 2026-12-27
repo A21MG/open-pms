@@ -65,7 +65,9 @@ class PageTests(AppCase, unittest.TestCase):
              "/admin/measures/edit?key=PM-0002", "/admin/measures/history?key=PM-0002", "/admin/people",
              "/admin/people/new", "/admin/people/item?key=priya.shah@example.org", "/admin/periods",
              "/admin/settings/edit?key=fy_start_month", "/admin/reference_values/new", "/exports/",
-             "/exports/scheduled", "/exports/links", "/admin/export_jobs/new", "/no-such-page"]
+             "/exports/scheduled", "/exports/links", "/admin/export_jobs/new", "/scorecards/",
+             "/scorecards/view?key=SC-0001", "/scorecards/chart?measure=PM-0004&scorecard=SC-0001",
+             "/scorecards/chart?measure=PM-0001", "/admin/scorecards/new", "/no-such-page"]
 
     def pages(self):
         out = [("/login", self.client.get("/login").get_data(as_text=True))]

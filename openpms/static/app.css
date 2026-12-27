@@ -146,3 +146,27 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .choice { margin-bottom: 0.75rem; }
 .choice .hint { margin-left: 2.35rem; }
 code { font-family: ui-monospace, Consolas, monospace; font-size: 0.95em; background: #fff; padding: 0 0.2rem; overflow-wrap: anywhere; }
+
+/* Process behaviour charts. Signals are always described in words too. */
+:root { --c-concern: #b04500; --c-improve: #1f5aa6; }
+.spc { width: 100%; height: auto; display: block; background: var(--c-panel); }
+.spc-mini { max-width: 11.25rem; }
+.spc-band { fill: #e8edf3; }
+.spc-limit { stroke: var(--c-border); stroke-width: 1; stroke-dasharray: 4 3; }
+.spc-centre { stroke: var(--c-muted); stroke-width: 1.25; }
+.spc-target { stroke: var(--c-text); stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round; }
+.spc-line { fill: none; stroke: var(--c-muted); stroke-width: 1.5; }
+.spc-point { fill: var(--c-panel); stroke: var(--c-muted); stroke-width: 1.5; }
+.spc-concern { fill: var(--c-concern); stroke: var(--c-concern); }
+.spc-improvement { fill: var(--c-improve); stroke: var(--c-improve); }
+.spc-signal { fill: var(--c-text); stroke: var(--c-text); }
+.spc-axis { font-size: 12px; fill: var(--c-muted); }
+.spc-figure { margin: 1.5rem 0; }
+.spc-figure figcaption { color: var(--c-muted); margin-top: 0.5rem; }
+.spc-cell { min-width: 11.25rem; }
+.tag-good { border-color: var(--c-improve); color: var(--c-improve); font-weight: 600; }
+.section-row th { background: var(--c-page); font-weight: 700; }
+.small { font-size: 0.9rem; }
+.howto { margin: 1.5rem 0; }
+.howto summary { cursor: pointer; font-weight: 600; }
+.panel-gap { margin: 1rem 0; }

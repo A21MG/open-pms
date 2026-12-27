@@ -99,6 +99,9 @@ ABOUT = {
     "groups": "Themes, programmes and objectives that measures and work link to.",
     "measure_links": "Which measures belong to which themes, programmes and objectives.",
     "reference_values": "Targets, tolerances, baselines and capacities by measure and period.",
+    "scorecards": "Teams' scorecards: short lists of measures looked at as process behaviour charts.",
+    "scorecard_measures": "Which measures are on which scorecard, in what order and under which heading.",
+    "chart_phases": "Where a measure's process changed, so its chart limits start again from that period.",
     "submissions": "One row per measure per period, with its current status.",
     "approved_values": "Every approved version of every value, including earlier approved versions that were later corrected.",
     "values_flat": "One row per approved measure per period with every lookup filled in. Start here.",
@@ -141,6 +144,9 @@ DATASETS = {
             _table("groups", "groups", _cols("groups")),
             _table("measure_links", "measure_links", _cols("measure_links")),
             _table("reference_values", "reference_values", _cols("reference_values")),
+            _table("scorecards", "scorecards", _cols("scorecards")),
+            _table("scorecard_measures", "scorecard_measures", _cols("scorecard_measures")),
+            _table("chart_phases", "chart_phases", _cols("chart_phases")),
             _table("submissions", "submissions", _cols("submissions")),
             _table("approved_values", "submission_versions",
                    [dict(c, description="approved for the version in use, superseded for one replaced by a later correction.")
@@ -598,6 +604,7 @@ JOINS = """## How the tables join
 | measures | `parent_measure_code` | `measures.measure_code` (parent summary measure) |
 | submissions, approved_values | `submission_key` | `submissions.submission_key` |
 | measure_links | `group_key` | `groups.group_key` |
+| scorecard_measures | `scorecard_key` | `scorecards.scorecard_key` |
 | measure_roles, weekly_updates | `email` | `people.email` |
 | most tables | `org_unit_key` | `org_units.org_unit_key` |
 | tasks, problems | `contributes_to_key` | `groups.group_key` or `measures.measure_code` (see `contributes_to_type`) |
