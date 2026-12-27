@@ -53,18 +53,32 @@ def new_database(tmp, template=None):
     return str(path)
 
 
-def drop_database(target):
-    if POSTGRES and db.is_postgres(target):
-        name = target.rpartition("/")[2]
-        _pg_admin(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
-        if name in _CREATED:
-            _CREATED.remove(name)
+def drop_database(target, attempts=20):
+    """Drop a test database. A background autovacuum worker can briefly hold
+    it, and a database user that isn't a superuser can't stop that worker,
+    so wait for it to finish rather than fail the test."""
+    if not (POSTGRES and db.is_postgres(target)):
+        return
+    import time
+
+    import psycopg
+    name = target.rpartition("/")[2]
+    for i in range(attempts):
+        try:
+            _pg_admin(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+            break
+        except psycopg.errors.InsufficientPrivilege:
+            if i == attempts - 1:
+                return  # left in _CREATED, so the clean-up at exit tries again
+            time.sleep(0.25)
+    if name in _CREATED:
+        _CREATED.remove(name)
 
 
 @atexit.register
 def _drop_leftovers():
     for name in list(_CREATED):
-        drop_database(_pg_url(name))
+        drop_database(_pg_url(name), attempts=40)
 
 
 def empty_connection():

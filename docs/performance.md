@@ -25,6 +25,8 @@ Measured on a small 4-core cloud machine. Times are in seconds, for one request 
 | Admin: audit log | 0.01 | 0.02 |
 | Scorecard: 10 measures with charts | 0.07 | 0.06 |
 | One process behaviour chart | 0.01 | 0.03 |
+| Team meeting page | 0.06 | 0.07 |
+| Quarterly learning review | 0.05 | 0.08 |
 | My week | 0.01 | 0.03 |
 | My team | 0.01 | 0.03 |
 | Daily jobs (expected values for a day) | 0.01 | 0.02 |

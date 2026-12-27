@@ -132,7 +132,7 @@ class Build(AppCase, unittest.TestCase):
                                   status="open"), ADMIN)
         exp = exports.build(repo, "weekly_work", now=NOW)
         wb = load_workbook(io.BytesIO(exports.to_xlsx(exp)))
-        self.assertEqual(wb.sheetnames, ["weekly_updates", "tasks", "problems", "data_dictionary", "readme"])
+        self.assertEqual(wb.sheetnames, ["weekly_updates", "tasks", "problems", "team_meetings", "data_dictionary", "readme"])
         ws = wb["tasks"]
         header = [c.value for c in ws[1]]
         self.assertEqual(header[0], "task_code")
@@ -209,7 +209,7 @@ class Snapshots(AppCase, unittest.TestCase):
         self.assertTrue((self.folder() / "quarter_pack" / "latest" / "prompt_quarterly_report.md").exists())
         self.assertEqual(sorted(p.name for p in full.iterdir()), ["2026-10-03", "latest"], "no temporary folders left")
         job = repo.get("export_jobs", "EXP-FULL-NIGHTLY")
-        self.assertTrue(job["last_run_status"].startswith("done: 20 tables"))
+        self.assertTrue(job["last_run_status"].startswith("done: 21 tables"))
         self.assertEqual(exports.run_due_jobs(repo, self.folder(), "default", today=date(2026, 10, 3), now=NOW), {},
                          "nothing due again the same day")
 

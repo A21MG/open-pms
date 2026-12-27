@@ -233,6 +233,8 @@ class Scale(unittest.TestCase):
             (admin, "/exports/", "Exports page"),
             (admin, "/scorecards/view?key=SC-0001", "Scorecard: 10 measures with charts"),
             (admin, "/scorecards/chart?measure=PM-0001", "One process behaviour chart"),
+            (admin, "/meeting/?team=TM-00&week=2026-09-21", "Team meeting page"),
+            (admin, "/meeting/review?team=TM-00&quarter=Q-2026-27-Q2", "Quarterly learning review"),
         ]
         for client, url, what in pages:
             r = self.timed(what, lambda c=client, u=url: c.get(u))

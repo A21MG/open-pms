@@ -178,3 +178,11 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.95em; backgr
 .pdsa h3 { margin: 1rem 0 0.25rem; font-size: 1.05rem; }
 .pdsa p { max-width: 50rem; }
 .spc-wide .spc-mini { max-width: 35rem; }
+
+/* Team meeting */
+.agenda li { margin-bottom: 0.35rem; }
+@media print {
+  .site-header, .site-footer, .no-print, .skip-link { display: none !important; }
+  body { background: #fff; }
+  a { color: inherit; text-decoration: none; }
+}

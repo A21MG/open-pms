@@ -117,6 +117,7 @@ ABOUT = {
     "improvement_objectives": "Improvement objectives: where a team wants to be this quarter, and why it matters.",
     "key_results": "Key results: how each objective will be tested, with the method, the prediction and the decision at the end.",
     "kr_checkins": "Weekly confidence scores (0 to 10) that each key result's prediction will come true.",
+    "team_meetings": "Weekly team meeting records: who was there, decisions, the meeting's score and what would make it better.",
     "approved_values": "Every approved version of every value, including earlier approved versions that were later corrected.",
     "values_flat": "One row per approved measure per period with every lookup filled in. Start here.",
     "quarter_values": "Approved values for periods in the quarter, including the quarter itself.",
@@ -174,16 +175,18 @@ DATASETS = {
             _table("improvement_objectives", "improvement_objectives", _cols("improvement_objectives")),
             _table("key_results", "key_results", KR_COLS),
             _table("kr_checkins", "kr_checkins", _cols("kr_checkins")),
+            _table("team_meetings", "team_meetings", _cols("team_meetings")),
         ],
     ),
     "weekly_work": dict(
         title="Weekly work",
-        description="Weekly updates (successes, communication, workload), tasks and problems, with names filled in. "
+        description="Weekly updates (successes, communication, workload), tasks, problems and team meeting records, with names filled in. "
                     "Wellbeing is never included.",
         tables=[
             _table("weekly_updates", "weekly_updates", WEEKLY_UPDATE_COLS, main=True),
             _table("tasks", "tasks", TASK_COLS, main=True),
             _table("problems", "problems", PROBLEM_COLS, main=True),
+            _table("team_meetings", "team_meetings", _cols("team_meetings")),
         ],
     ),
     "quarter_pack": dict(

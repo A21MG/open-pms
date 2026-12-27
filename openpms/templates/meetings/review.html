@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Quarterly learning review{% endblock %}
+{% block content %}
+<p class="breadcrumb no-print"><a href="{{ url_for('meetings.meeting', team=team, week=week.isoformat()) }}">Team meeting</a></p>
+<h1>Quarterly learning review <span class="subtitle">{{ quarter.period_label }}</span></h1>
+<form method="get" class="search no-print">
+  <label for="f-team">Team</label>
+  <select id="f-team" name="team">{% for key, path in teams %}<option value="{{ key }}" {% if key == team %}selected{% endif %}>{{ path }}</option>{% endfor %}</select>
+  <label for="f-quarter">Quarter</label>
+  <select id="f-quarter" name="quarter">{% for q in quarters %}<option value="{{ q.period_key }}" {% if q.period_key == quarter.period_key %}selected{% endif %}>{{ q.period_label }}</option>{% endfor %}</select>
+  <button type="submit" class="button button-secondary">Show</button>
+</form>
+<p class="lead">What changed, what worked and what we learned this quarter. Use it to plan the next one: keep what worked, and test new changes where the process can't yet do what's needed.</p>
+
+<h2>What changed in the numbers</h2>
+{% if card %}
+  {% if signals %}
+  <ul>{% for s, hits in signals %}
+    <li><strong><a href="{{ url_for('scorecards.chart', measure=s.measure.measure_code, scorecard=card.scorecard_key) }}">{{ s.measure.measure_name }}</a>:</strong> signals: {% for p, meaning in hits %}{{ p.label }} ({{ meaning }}){{ ', ' if not loop.last }}{% endfor %}.</li>{% endfor %}
+  </ul>
+  {% else %}<p>No signals on {{ card.scorecard_name }} this quarter: the processes behaved as before.</p>{% endif %}
+  {% if phases %}<p><strong>Processes that changed for good (new chart phases):</strong></p>
+  <ul>{% for m, ph in phases %}<li>{{ m.measure_name }}: {{ ph.reason }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p>This team has no scorecard.</p>{% endif %}
+
+<h2>Improvement objectives</h2>
+{% if krs %}
+  {% for o, views in krs %}
+  <h3><a href="{{ url_for('improvement.objective', key=o.objective_key) }}">{{ o.objective_name }}</a></h3>
+  <ul>{% for v in views %}
+    <li><strong>{{ v.kr.kr_name }}:</strong> {{ v.kr.decision|capitalize ~ '.' if v.kr.decision else 'No decision yet.' }}
+      {% if v.latest %}Last confidence {{ v.latest.confidence }}/10.{% endif %} {{ v.kr.learning or '' }}</li>{% endfor %}
+  </ul>
+  {% endfor %}
+{% else %}<p>No improvement objectives this quarter.</p>{% endif %}
+
+<h2>Problems solved</h2>
+{% if closed %}
+<ul class="items">{% for p in closed %}
+  <li class="item"><p class="item-title"><a href="{{ url_for('weekly.problem', code=p.problem_code) }}">{{ p.problem_code }}: {{ p.problem_title }}</a></p>
+    <p class="item-meta">{% if p.cause_type %}{{ {'common': 'Common cause', 'special': 'Special cause', 'unknown': 'Cause not known'}[p.cause_type] }}. {% endif %}{% if p.countermeasure %}Countermeasure: {{ p.countermeasure }} {% endif %}{% if p.check_result %}Did it work? {{ p.check_result }}{% endif %}</p></li>{% endfor %}
+</ul>
+{% else %}<p>No problems closed this quarter.</p>{% endif %}
+{% if open_common %}<p><strong>Still open, in the process:</strong> {% for p in open_common %}<a href="{{ url_for('weekly.problem', code=p.problem_code) }}">{{ p.problem_title }}</a>{{ ', ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+
+<h2>The work and the meetings</h2>
+<p>{{ done }} task{{ 's' if done != 1 }} completed. {{ meetings|length }} meeting{{ 's' if meetings|length != 1 }} recorded.</p>
+{% if scores %}<p>Meeting scores: {{ scores.signal_text }}</p>{% endif %}
+{% set improvements = meetings|selectattr('next_time')|list %}
+{% if improvements %}<details class="howto"><summary>What we said would make the meetings better</summary><ul>{% for m in improvements %}<li>w/c {{ m.week_start.strftime('%d %b') }}: {{ m.next_time }}</li>{% endfor %}</ul></details>{% endif %}
+
+<h2>Questions for next quarter</h2>
+<ul>
+  <li>Which changes worked, and how do we make them the standard way of working?</li>
+  <li>Which measures can't reach what's needed as things stand? What would we test to change the process?</li>
+  <li>What did the abandoned key results teach us?</li>
+  <li>Are we measuring what matters to the people we serve?</li>
+</ul>
+{% endblock %}

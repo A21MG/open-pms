@@ -32,3 +32,7 @@ My team shows the chosen week for your team:
 ## Read-only access
 
 If you have viewer access, you can see everything on these pages, but not change it.
+
+## The team meeting
+
+Everything in this guide feeds the weekly team meeting page: wins and headlines from weekly updates, the team's tasks and problems. See the [meeting guide](meeting_guide.md).
