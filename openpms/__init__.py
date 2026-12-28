@@ -3,6 +3,8 @@
 Run it with `openpms run` (development) or the Docker image (production).
 """
 import os
+import time
+from contextlib import contextmanager
 import secrets
 from pathlib import Path
 
@@ -17,11 +19,42 @@ def _secret_key(instance):
     env = os.environ.get("OPENPMS_SECRET_KEY")
     if env:
         return env
-    path = Path(instance) / "secret_key"
-    if not path.exists():
-        path.write_text(secrets.token_urlsafe(48))
-        path.chmod(0o600)
-    return path.read_text().strip()
+    return _create_once(Path(instance) / "secret_key", lambda: secrets.token_urlsafe(48))
+
+
+def _create_once(path, make):
+    """Read a file, creating it first if it doesn't exist. When several app
+    processes start together, exactly one creates it and all read the same
+    value."""
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        with os.fdopen(fd, "w") as f:
+            f.write(make())
+    for _ in range(50):  # another process may have created it and not written it yet
+        value = path.read_text().strip()
+        if value:
+            return value
+        time.sleep(0.1)
+    raise RuntimeError(f"{path} is empty: delete it and start again.")
+
+
+@contextmanager
+def _startup_lock(instance):
+    """Only one app process at a time sets up the database and files."""
+    try:
+        import fcntl
+    except ImportError:  # Windows: rely on the database's own locking
+        yield
+        return
+    with open(Path(instance) / ".startup.lock", "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def create_app(config=None):
@@ -45,24 +78,20 @@ def create_app(config=None):
         # so links (such as data links) use the public address.
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
-    if not app.config["SECRET_KEY"]:
-        app.config["SECRET_KEY"] = _secret_key(app.instance_path)
-
-    conn = db.connect(app.config["DATABASE"])
-    db.init(conn)  # creates any missing tables; safe to run every time
-    if conn.execute("SELECT COUNT(*) FROM organisations").fetchone()[0] == 0:
-        # Fresh install: setup in the browser needs this code, printed to the
-        # server log, so nobody else can claim the installation first.
-        code = os.environ.get("OPENPMS_SETUP_CODE") or app.config.get("SETUP_CODE")
-        if not code:
-            path = Path(app.instance_path) / "setup_code"
-            if not path.exists():
-                path.write_text(secrets.token_hex(4).upper())
-                path.chmod(0o600)
-            code = path.read_text().strip()
-        app.config["SETUP_CODE"] = code
-        app.logger.warning("Open PMS is not set up yet. Open /setup in a browser and enter setup code %s", code)
-    conn.close()
+    with _startup_lock(app.instance_path):
+        if not app.config["SECRET_KEY"]:
+            app.config["SECRET_KEY"] = _secret_key(app.instance_path)
+        conn = db.connect(app.config["DATABASE"])
+        db.init(conn)  # creates any missing tables; safe to run every time
+        if conn.execute("SELECT COUNT(*) FROM organisations").fetchone()[0] == 0:
+            # Fresh install: setup in the browser needs this code, printed to the
+            # server log, so nobody else can claim the installation first.
+            code = os.environ.get("OPENPMS_SETUP_CODE") or app.config.get("SETUP_CODE")
+            if not code:
+                code = _create_once(Path(app.instance_path) / "setup_code", lambda: secrets.token_hex(4).upper())
+            app.config["SETUP_CODE"] = code
+            app.logger.warning("Open PMS is not set up yet. Open /setup in a browser and enter setup code %s", code)
+        conn.close()
 
     @app.before_request
     def open_db():
