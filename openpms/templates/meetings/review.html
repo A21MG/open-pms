@@ -45,7 +45,8 @@
 
 <h2>The work and the meetings</h2>
 <p>{{ done }} task{{ 's' if done != 1 }} completed. {{ meetings|length }} meeting{{ 's' if meetings|length != 1 }} recorded.</p>
-{% if scores %}<p>Meeting scores: {{ scores.signal_text }}</p>{% endif %}
+{% if trend.on_time[1] %}<p>Started on time in {{ trend.on_time[0] }} of {{ trend.on_time[1] }} meetings; got through the whole agenda in {{ trend.agenda[0] }} of {{ trend.agenda[1] }}.</p>{% endif %}
+{% if trend.rows %}<p>Problems moved forward each week: {% for r in trend.rows %}{{ r.problems_moved }}{{ ', ' if not loop.last }}{% endfor %}. {{ trend.signal_text }}</p>{% endif %}
 {% set improvements = meetings|selectattr('next_time')|list %}
 {% if improvements %}<details class="howto"><summary>What we said would make the meetings better</summary><ul>{% for m in improvements %}<li>w/c {{ m.week_start.strftime('%d %b') }}: {{ m.next_time }}</li>{% endfor %}</ul></details>{% endif %}
 

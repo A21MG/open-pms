@@ -651,7 +651,10 @@ def _improvement():
             evidence.append(dict(evidence_key=f"{key}|{week.isoformat()}", kr_key=key, week_start=week,
                                  actions_done={"y": "yes", "p": "partly", "n": "no"}[c],
                                  stage=stages[key][i] if key in stages else None, evidence=proof.get((key, i))))
-    scores = [6, 7, 7, 6, 8, 7, 8, 8, 7, 9, 8, 8, 9]
+    scores = [6, 7, 7, 6, 8, 7, 8, 8, 7, 9, 8, 8, 9]  # the old 1 to 10 scores, kept as history
+    on_time = "nnyyyyynyyyyy"
+    agenda = "nnnyyyyyyyyyy"
+    moved = [0, 1, 1, 0, 2, 1, 2, 1, 1, 3, 2, 2, 3]
     better = {0: "Start on time: we waited ten minutes for people.", 3: "Owners update the numbers before Monday.",
               6: "Keep the problems section to the top three.", 9: "Go and see before we discuss the late returns."}
     meetings = []
@@ -661,7 +664,9 @@ def _improvement():
                              meeting_date=week + timedelta(days=1), facilitator_email=_email("jordan.hughes"),
                              attendees="\n".join(_email(p) for p in ("jordan.hughes", "priya.shah", "tom.walsh",
                                                                     "chloe.bennett")),
-                             notes=None, decisions=None, meeting_score=sc, next_time=better.get(i)))
+                             notes=None, decisions=None, meeting_score=sc, next_time=better.get(i),
+                             started_on_time="yes" if on_time[i] == "y" else "no",
+                             agenda_finished="yes" if agenda[i] == "y" else "no", problems_moved=moved[i]))
     return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins, kr_evidence=evidence, team_meetings=meetings)
 
 

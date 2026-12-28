@@ -123,22 +123,31 @@
     {% endif %}
     <div class="field"><label for="f-notes">Notes <span class="optional">(optional)</span></label><textarea id="f-notes" name="notes" rows="4">{{ record.notes or '' }}</textarea></div>
     <div class="field"><label for="f-decisions">Decisions <span class="optional">(optional)</span></label><textarea id="f-decisions" name="decisions" rows="3">{{ record.decisions or '' }}</textarea></div>
-    <div class="field {{ 'field-error' if errors.meeting_score else '' }}"><label for="f-meeting_score">Meeting score, 1 to 10 <span class="optional">(optional)</span></label>
-      <p class="hint" id="f-meeting_score-hint">How useful was it? Agree one score together.</p>
-      {% if errors.meeting_score %}<p class="error-message" id="f-meeting_score-error"><span class="visually-hidden">Error:</span> {{ errors.meeting_score }}</p>{% endif %}
-      <select id="f-meeting_score" name="meeting_score" class="input-short" aria-describedby="f-meeting_score-hint"><option value="">Not scored</option>{% for n in range(1, 11) %}<option value="{{ n }}" {% if record.meeting_score == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <fieldset class="field {{ 'field-error' if errors.started_on_time else '' }}" id="f-started_on_time"><legend>Did it start on time? <span class="optional">(optional)</span></legend>
+      {% if errors.started_on_time %}<p class="error-message" id="f-started_on_time-error"><span class="visually-hidden">Error:</span> {{ errors.started_on_time }}</p>{% endif %}
+      {% for v, t in (('yes', 'Yes'), ('no', 'No')) %}<div class="checkbox"><input type="radio" id="f-started_on_time-{{ v }}" name="started_on_time" value="{{ v }}" {% if record.started_on_time == v %}checked{% endif %}><label for="f-started_on_time-{{ v }}">{{ t }}</label></div>{% endfor %}
+    </fieldset>
+    <fieldset class="field {{ 'field-error' if errors.agenda_finished else '' }}" id="f-agenda_finished"><legend>Did it get through the whole agenda? <span class="optional">(optional)</span></legend>
+      {% if errors.agenda_finished %}<p class="error-message" id="f-agenda_finished-error"><span class="visually-hidden">Error:</span> {{ errors.agenda_finished }}</p>{% endif %}
+      {% for v, t in (('yes', 'Yes'), ('no', 'No')) %}<div class="checkbox"><input type="radio" id="f-agenda_finished-{{ v }}" name="agenda_finished" value="{{ v }}" {% if record.agenda_finished == v %}checked{% endif %}><label for="f-agenda_finished-{{ v }}">{{ t }}</label></div>{% endfor %}
+    </fieldset>
+    <p><strong>Problems moved forward a step this week:</strong> {{ moved_now }}. <span class="muted small">Counted from the records when you save: a cause, what was seen, a root cause, a countermeasure or a check recorded for the first time, or a problem closed.</span></p>
     <div class="field"><label for="f-next_time">What would make next week's meeting better? <span class="optional">(optional)</span></label><textarea id="f-next_time" name="next_time" rows="2">{{ record.next_time or '' }}</textarea></div>
     <button type="submit" class="button">Save the meeting record</button>
   </form>
   {% else %}
-    {% if record.meeting_score %}<p>Meeting score: {{ record.meeting_score }}/10.</p>{% endif %}
+    {% if record.started_on_time or record.agenda_finished %}<p>{% if record.started_on_time %}Started on time: {{ record.started_on_time }}. {% endif %}{% if record.agenda_finished %}Whole agenda: {{ record.agenda_finished }}.{% endif %}</p>{% endif %}
+    {% if record.problems_moved is not none %}<p>Problems moved forward a step: {{ record.problems_moved }}.</p>{% endif %}
     {% if record.decisions %}<p><strong>Decisions:</strong> {{ record.decisions }}</p>{% endif %}
   {% endif %}
-  {% if scores %}
-  <h3>Meeting scores over time</h3>
-  <p>{{ scores.signal_text }}</p>
-  {% if scores.chart.points|length > 1 %}<div class="spc-wide">{{ spc_svg(scores, 560, 120, mini=True) }}</div>{% endif %}
-  <p class="muted small">Scores so far: {% for r in scores.rows %}{{ r.meeting_score }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% if trend.rows or trend.on_time[1] or trend.agenda[1] %}
+  <h3>How the meetings are going</h3>
+  {% if trend.on_time[1] %}<p>Started on time in {{ trend.on_time[0] }} of {{ trend.on_time[1] }} meetings. Got through the whole agenda in {{ trend.agenda[0] }} of {{ trend.agenda[1] }}.</p>{% endif %}
+  {% if trend.rows %}
+  <p><strong>Problems moved forward each week:</strong> {{ trend.signal_text }}</p>
+  {% if trend.chart.points|length > 1 %}<div class="spc-wide">{{ spc_svg(trend, 560, 120, mini=True) }}</div>{% endif %}
+  <p class="muted small">So far: {% for r in trend.rows %}{{ r.problems_moved }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% endif %}
   {% endif %}
 </section>
 {% endblock %}
