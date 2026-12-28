@@ -12,6 +12,7 @@ Rules enforced here, for every table:
 """
 import re
 import sqlite3
+import time
 import uuid
 from datetime import date, datetime, timezone
 
@@ -175,6 +176,19 @@ def is_postgres(target):
     return str(target).startswith(("postgresql://", "postgres://"))
 
 
+def _retry_locked(fn, tries=20):
+    """SQLite doesn't always wait for a lock while a new database is being
+    set up (the journal mode and the first tables). Try again for a few
+    seconds when several processes start together."""
+    for i in range(tries):
+        try:
+            return fn()
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or i == tries - 1:
+                raise
+            time.sleep(0.05 * (i + 1))
+
+
 def connect(target):
     """target: a SQLite file path, or a postgresql:// URL."""
     if is_postgres(target):
@@ -183,9 +197,11 @@ def connect(target):
         return Connection(raw, "postgres")
     raw = sqlite3.connect(target, detect_types=0, isolation_level=None, check_same_thread=False)
     raw.row_factory = sqlite3.Row
-    raw.execute("PRAGMA foreign_keys = ON")
-    raw.execute("PRAGMA journal_mode = WAL")
+    # Wait for locks before anything else: switching a new database to WAL
+    # needs a lock, and several app processes can start at the same moment.
     raw.execute("PRAGMA busy_timeout = 5000")
+    raw.execute("PRAGMA foreign_keys = ON")
+    _retry_locked(lambda: raw.execute("PRAGMA journal_mode = WAL"))
     return Connection(raw, "sqlite")
 
 
@@ -198,8 +214,11 @@ def init(conn):
         finally:
             conn.execute("COMMIT")
     else:
-        conn.executescript(ddl())
-    add_missing_columns(conn)
+        _retry_locked(lambda: conn.executescript(ddl()))
+    if conn.dialect == "sqlite":
+        _retry_locked(lambda: add_missing_columns(conn))
+    else:
+        add_missing_columns(conn)
     conn.execute("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT (key) DO NOTHING",
                  (str(SCHEMA_VERSION),))
 

@@ -65,7 +65,7 @@ Then open http://localhost:8000/setup. Enter the setup code from the log, name y
 | `openpms/mail.py` | Optional email notifications |
 | `openpms/sso.py` | Optional Google and Microsoft sign-in |
 | `openpms/exports.py`, `openpms/exports_web.py` | Export datasets, CSV and Excel writers, the README for AI and quarterly prompt, scheduled snapshots and data links |
-| `tests/` | 196 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
+| `tests/` | 197 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
 
 The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, so it's easy to look after.
 
