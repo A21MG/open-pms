@@ -1,7 +1,8 @@
 """The weekly team meeting and the quarterly learning review."""
 import unittest
+from datetime import date
 
-from openpms import exports
+from openpms import exports, meetings, rules
 
 from .helpers import AppCase, STANDARD, VIEWER
 
@@ -20,7 +21,8 @@ class Meeting(AppCase, unittest.TestCase):
                       "Board deadline moved to the second Thursday",              # headlines
                       "Chase providers for September job starts",                 # tasks
                       "Locality returns arriving late", "check whether it worked",  # problems, next step
-                      "Meeting scores over time", "Scores so far: 6, 7, 7"):
+                      "Started on time in 10 of 13 meetings", "Got through the whole agenda in 10 of 13",
+                      "Problems moved forward each week:", "So far: 0, 1, 1, 0, 2"):
             self.assertIn(words, html)
         self.assertNotIn("Residents supported into work</a>:</strong>", html, "no signal, so not discussed")
         self.assertNotIn("Save the meeting record", html, "viewers can't record")
@@ -32,25 +34,52 @@ class Meeting(AppCase, unittest.TestCase):
 
     def test_recording_the_meeting(self):
         self.login(email=STANDARD)
-        week = "2026-10-05"
+        week = rules.week_start(date.today()).isoformat()
         page = f"/meeting/?team={TEAM}&week={week}"
-        r = self.post(page, dict(team=TEAM, week=week, meeting_score="11"))
+        html = self.client.get(page).get_data(as_text=True)
+        self.assertNotIn("Meeting score", html, "no 1 to 10 score")
+        r = self.post(page, dict(team=TEAM, week=week, started_on_time="maybe"))
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Choose a score from 1 to 10", r.get_data(as_text=True))
-        r = self.post(page, dict(team=TEAM, week=week, meeting_score="8", facilitator_email="priya.shah@example.org",
+        self.assertIn("Say whether the meeting started on time", r.get_data(as_text=True))
+        # This week, PRB-00002 (Team A) gets what was seen for the first time: one problem moved forward.
+        repo = self.repo()
+        repo.update("problems", "PRB-00002", dict(go_and_see="Sat with both teams counting job starts"), STANDARD)
+        repo.update("problems", "PRB-00002", dict(go_and_see="Sat with both teams, twice"), STANDARD)  # not a new step
+        r = self.post(page, dict(team=TEAM, week=week, started_on_time="yes", agenda_finished="no",
+                                 facilitator_email="priya.shah@example.org",
                                  attendees=["priya.shah@example.org", "not.a.person@example.org"],
                                  decisions="Trial a shorter problems section", next_time="Finish on time"))
         self.assertEqual(r.status_code, 302)
         rec = self.repo().get("team_meetings", f"{TEAM}|{week}")
-        self.assertEqual((rec["meeting_score"], rec["attendees"]), (8, "priya.shah@example.org"),
-                         "unknown attendees dropped")
-        self.post(page, dict(team=TEAM, week=week, meeting_score="9"))
-        self.assertEqual(self.repo().get("team_meetings", f"{TEAM}|{week}")["meeting_score"], 9, "updated, not duplicated")
+        self.assertEqual((rec["started_on_time"], rec["agenda_finished"], rec["problems_moved"], rec["attendees"]),
+                         ("yes", "no", 1, "priya.shah@example.org"), "counted from the records; unknown attendees dropped")
+        self.assertIsNone(rec["meeting_score"])
+        repo = self.repo()
+        repo.update("problems", "PRB-00002", dict(root_cause="Two definitions of a job start"), STANDARD)
+        repo.update("problems", "PRB-00002", dict(status="closed", resolution="One definition agreed"), STANDARD)
+        self.post(page, dict(team=TEAM, week=week, started_on_time="yes", agenda_finished="yes"))
+        rec = self.repo().get("team_meetings", f"{TEAM}|{week}")
+        self.assertEqual((rec["agenda_finished"], rec["problems_moved"]), ("yes", 1),
+                         "updated, not duplicated; one problem moving several steps counts once")
         self.assertEqual(self.repo().count("team_meetings", "org_unit_key = ? AND week_start = ?", (TEAM, week)), 1)
+
+    def test_only_new_steps_on_the_teams_problems_count(self):
+        from flask import g
+        repo = self.repo()
+        week = rules.week_start(date.today())
+        other = repo.find("problems", "org_unit_key <> ?", (TEAM,), limit=1)
+        if other:
+            repo.update("problems", other[0]["problem_code"], dict(root_cause="Something new"), STANDARD)
+        # Rewording a root cause Team A already had isn't a step forward.
+        self.assertTrue(repo.get("problems", "PRB-00001")["root_cause"])
+        repo.update("problems", "PRB-00001", dict(root_cause="Reworded root cause"), STANDARD)
+        with self.app.test_request_context():
+            g.repo = self.repo()
+            self.assertEqual(meetings.problems_moved(TEAM, week), 0)
 
     def test_viewers_cant_record(self):
         self.login(email=VIEWER)
-        self.assertEqual(self.post(PAGE, dict(team=TEAM, week="2026-09-28", meeting_score="5")).status_code, 403)
+        self.assertEqual(self.post(PAGE, dict(team=TEAM, week="2026-09-28", started_on_time="yes")).status_code, 403)
 
     def test_team_without_a_scorecard_uses_the_organisation_one(self):
         self.login()

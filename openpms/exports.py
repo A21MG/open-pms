@@ -118,7 +118,7 @@ ABOUT = {
     "key_results": "Key results: how each objective will be tested, with the method, the prediction and the decision at the end.",
     "kr_checkins": "History only: the 0 to 10 confidence scores used before weekly check-ins moved to facts.",
     "kr_evidence": "Weekly key result check-ins from facts: whether the planned actions happened, the evidence stage (for key results without a measure) and the evidence.",
-    "team_meetings": "Weekly team meeting records: who was there, decisions, the meeting's score and what would make it better.",
+    "team_meetings": "Weekly team meeting records: who was there, decisions, whether it started on time and finished the agenda, how many problems moved forward a step (counted from the records), and what would make it better. meeting_score is history only.",
     "approved_values": "Every approved version of every value, including earlier approved versions that were later corrected.",
     "values_flat": "One row per approved measure per period with every lookup filled in. Start here.",
     "quarter_values": "Approved values for periods in the quarter, including the quarter itself.",

@@ -14,7 +14,7 @@ Hold it on the same day and at the same time every week, and start on time. The 
 | 4 | Headlines | 5 | "Worth knowing" notes from this week's weekly updates |
 | 5 | Last week's tasks | 5 | The team's open tasks, and any finished this week |
 | 6 | Problems: understand, then solve | 55 | Open problems, most serious first, each with its next step |
-| 7 | Close | 5 | Recap new tasks, score the meeting, say what would make next week's better |
+| 7 | Close | 5 | Recap new tasks, record how the meeting went, say what would make next week's better |
 
 ### Numbers: only signals
 
@@ -44,10 +44,15 @@ Work through them in order of seriousness. It's better to move two problems on p
 At the end, record:
 - the date, the facilitator and who was there;
 - notes and decisions, if you want them;
-- **the meeting score:** agree one score from 1 to 10 for how useful the meeting was;
+- **did it start on time?** Yes or no;
+- **did it get through the whole agenda?** Yes or no;
 - **what would make next week's meeting better.**
 
-Next week's page starts with a reminder of what you said. The scores are drawn as a process behaviour chart under the form, so you can see whether the changes you make to the meeting really improve it, rather than reacting to one bad week.
+There's no score out of 10. A score depends on how people feel on the day, and on a chart that noise can look like a trend. These are facts anyone in the room would agree on.
+
+Open PMS also counts **how many of the team's problems moved forward a step** that week, from the records, when you save. A step is a kind of cause, what was seen, a root cause, a countermeasure or a check recorded for the first time, or a problem closed. A problem that moves several steps counts once, and rewording something already recorded doesn't count. This is the meeting's real output, since most of its time is for problems.
+
+Next week's page starts with a reminder of what you said. The count is drawn as a process behaviour chart under the form, with how often the meeting started on time and finished the agenda, so you can see whether the changes you make to the meeting really help, rather than reacting to one bad week. The 1 to 10 scores recorded before this change are kept in the export as history.
 
 Standard users and admins can record the meeting. Everyone can read it. To print the agenda, use your browser's print option: menus and buttons are left out of the printout.
 
@@ -57,7 +62,7 @@ Open it from the meeting page, or at `/meeting/review`. Choose the team and the 
 - **What changed in the numbers:** signals on the team's scorecard during the quarter, and any new chart phases (processes that changed for good).
 - **Improvement objectives:** each key result's decision (adopt, adapt or abandon), its status at the end and what was learned.
 - **Problems solved:** problems closed in the quarter, with the cause, countermeasure and whether it worked, and the problems in the process that are still open.
-- **The work and the meetings:** tasks completed, meetings recorded, the trend in meeting scores, and what the team said would make the meetings better.
+- **The work and the meetings:** tasks completed, meetings recorded, how often they started on time and finished the agenda, problems moved forward each week, and what the team said would make the meetings better.
 - **Questions for next quarter**, to plan the next round of improvement.
 
 The quarterly report pack (see the [exports guide](exports_guide.md)) carries the same improvement information, so the quarterly report can be drafted from it.

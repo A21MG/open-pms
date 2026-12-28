@@ -5,7 +5,7 @@ Free, open-source performance management for public bodies, charities and teams 
 - **Measures** with targets, RAG and a proper approval trail: updaters enter values, approvers approve or return them with a comment, and every change is recorded.
 - **Scorecards with process behaviour charts:** each team's top measures, with real signals told apart from normal variation, so meetings deal with what has actually changed.
 - **Improvement objectives run as plan-do-study-act:** every key result has a method and a prediction, a weekly check-in answered from facts (the measure's chart decides where there is one), and ends with adopt, adapt or abandon.
-- **A weekly team meeting that prepares itself** from the data already entered, spends most of its time on problems, and is scored and improved like any other process. Plus a quarterly learning review.
+- **A weekly team meeting that prepares itself** from the data already entered, spends most of its time on problems, and is improved like any other process: it records whether it started on time, finished the agenda and how many problems moved forward. Plus a quarterly learning review.
 - **Weekly updates:** a quick daily or weekly log of tasks, problems, successes and workload. Problems are solved the lean way: cause, go and see, root cause, countermeasure, and a check that it worked. Quarterly reports can then be drafted from what was logged, instead of a scramble every quarter.
 - **Tidy exports** that work straight away in Excel, LibreOffice, Power BI, Metabase or any AI tool, with a data dictionary, a README for AI, scheduled snapshots and live data links.
 
@@ -65,7 +65,7 @@ Then open http://localhost:8000/setup. Enter the setup code from the log, name y
 | `openpms/mail.py` | Optional email notifications |
 | `openpms/sso.py` | Optional Google and Microsoft sign-in |
 | `openpms/exports.py`, `openpms/exports_web.py` | Export datasets, CSV and Excel writers, the README for AI and quarterly prompt, scheduled snapshots and data links |
-| `tests/` | 196 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
+| `tests/` | 197 tests: data rules, security, admin, periods, workflow, weekly pages, wellbeing privacy, the measures journey end to end, process behaviour charts, improvement objectives, lean problem solving, team meetings, exports, single sign-on, keeping organisations apart, backups and accessibility. All run on SQLite and PostgreSQL. Scale tests (360 measures, 120 people) run in CI: see [performance.md](docs/performance.md). |
 
 The stack is Python, Flask, and SQLite or PostgreSQL. It's deliberately small, so it's easy to look after.
 

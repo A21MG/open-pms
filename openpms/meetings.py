@@ -6,15 +6,17 @@ a steady rhythm (same agenda, time-boxed) and spends most of the time on
 understanding and solving problems. Only real signals from the scorecard
 are discussed, not every rise and fall.
 
-The meeting is improved like any other process: it is scored each week,
-and the team says what would make the next one better. The scores are
+The meeting is improved like any other process. Each week it records
+facts, not a score: did it start on time, did it get through the agenda,
+and how many problems moved forward a step (counted from the records).
+The team says what would make the next one better. The count is
 shown as a process behaviour chart too.
 """
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from . import auth, forms, improvement, rules, scorecards, spc
+from . import auth, db, forms, improvement, rules, scorecards, spc
 from .schema import columns
 from .weekly import chosen_team, chosen_week, people_names, team_items, team_paths
 
@@ -27,10 +29,28 @@ AGENDA = [
     ("headlines", "Headlines", 5, "Things worth knowing, from people's weekly updates."),
     ("tasks", "Last week's tasks", 5, "Done or not done. Anything not done stays on the list."),
     ("problems", "Problems: understand, then solve", 55, "Understand the cause before deciding what to change. Most problems are in the process, not the people."),
-    ("close", "Close", 5, "Recap new tasks, score the meeting, and say what would make next week's better."),
+    ("close", "Close", 5, "Recap new tasks, record how the meeting went, and say what would make next week's better."),
 ]
-MEETING_SCORE = dict(measure_code="MEETING", measure_name="Meeting score", polarity="higher_is_better", unit="number",
-                     decimal_places=1)
+PROBLEMS_MOVED = dict(measure_code="MEETING", measure_name="Problems moved forward", polarity="higher_is_better",
+                      unit="count", decimal_places=1)
+# A problem moves forward a step when one of these is recorded for the first time, or it closes.
+STEP_FIELDS = ("cause_type", "go_and_see", "root_cause", "countermeasure", "check_result")
+
+
+def problems_moved(team, week):
+    """How many of the team's problems moved forward a step in the week, from
+    the audit log: facts anyone can check, not a judgement."""
+    start = datetime.combine(week, time.min, tzinfo=timezone.utc)
+    end = start + timedelta(days=7)
+    codes = {p["problem_code"] for p in g.repo.find("problems", "org_unit_key = ?", (team,))}
+    if not codes:
+        return 0
+    rows = g.repo.find("audit_log", "list_name = 'problems' AND changed_at >= ? AND changed_at < ?",
+                       (db.iso(start), db.iso(end)))
+    moved = {r["item_key"] for r in rows if r["item_key"] in codes and (
+        (r["field_name"] in STEP_FIELDS and not (r["old_value"] or "").strip() and (r["new_value"] or "").strip())
+        or (r["field_name"] == "status" and r["new_value"] == "closed"))}
+    return len(moved)
 
 
 def team_scorecard(team):
@@ -68,17 +88,25 @@ def team_krs(team):
     return out
 
 
-def meeting_scores(team, upto):
-    rows = g.repo.find("team_meetings", "org_unit_key = ? AND meeting_score IS NOT NULL AND week_start <= ?",
-                       (team, upto.isoformat()), order="week_start")
-    pts = [spc.Point(r["week_start"].isoformat(), r["week_start"].strftime("%d %b"), r["meeting_score"]) for r in rows]
-    if not pts:
-        return None
-    chart = spc.build(pts, lower_bound=1, upper_bound=10)
-    signal = chart.latest_signal()
-    return dict(measure=MEETING_SCORE, chart=chart, target=None, signal=signal, rows=rows,
-                signal_text=spc.describe(signal, "higher_is_better") if chart.current.has_limits
-                else "Not enough meetings for limits yet.")
+def meeting_trend(team, upto, since=None):
+    """The meetings' facts over time: a chart of problems moved forward, and
+    how often the meeting started on time and finished the agenda."""
+    where, params = "org_unit_key = ? AND week_start <= ?", [team, upto.isoformat()]
+    if since:
+        where, params = where + " AND week_start >= ?", params + [since.isoformat()]
+    rows = g.repo.find("team_meetings", where, tuple(params), order="week_start")
+    counted = [r for r in rows if r["problems_moved"] is not None]
+    pts = [spc.Point(r["week_start"].isoformat(), r["week_start"].strftime("%d %b"), r["problems_moved"]) for r in counted]
+    chart = spc.build(pts, lower_bound=0) if pts else None
+    signal = chart.latest_signal() if chart else None
+
+    def share(col):
+        answered = [r for r in rows if r[col]]
+        return (sum(1 for r in answered if r[col] == "yes"), len(answered))
+    return dict(measure=PROBLEMS_MOVED, chart=chart, target=None, signal=signal, rows=counted,
+                on_time=share("started_on_time"), agenda=share("agenda_finished"),
+                signal_text=(spc.describe(signal, "higher_is_better") if chart and chart.current.has_limits
+                             else "Not enough meetings for limits yet."))
 
 
 def can_record():
@@ -101,13 +129,13 @@ def meeting():
             abort(403)
         f = request.form
         people = {p["email"] for p in g.repo.find("people", "active = 1")}
-        score_raw = (f.get("meeting_score") or "").strip()
-        score = None
-        if score_raw:
-            if not score_raw.isdigit() or not 1 <= int(score_raw) <= 10:
-                errors["meeting_score"] = "Choose a score from 1 to 10."
-            else:
-                score = int(score_raw)
+        facts = {}
+        for col, msg in (("started_on_time", "Say whether the meeting started on time."),
+                         ("agenda_finished", "Say whether the meeting got through the whole agenda.")):
+            v = (f.get(col) or "").strip() or None
+            if v not in (None, "yes", "no"):
+                errors[col] = msg
+            facts[col] = v
         facilitator = f.get("facilitator_email") or None
         if facilitator and facilitator not in people:
             errors["facilitator_email"] = "Choose someone from the list."
@@ -117,7 +145,8 @@ def meeting():
         attendees = [a for a in f.getlist("attendees") if a in people]
         fields = dict(meeting_date=meeting_date, facilitator_email=facilitator, attendees="\n".join(attendees) or None,
                       notes=(f.get("notes") or "").strip() or None, decisions=(f.get("decisions") or "").strip() or None,
-                      meeting_score=score, next_time=(f.get("next_time") or "").strip() or None)
+                      next_time=(f.get("next_time") or "").strip() or None,
+                      problems_moved=problems_moved(team, week), **facts)
         if not errors:
             me = g.person["email"]
             with g.repo.transaction():
@@ -141,7 +170,7 @@ def meeting():
         names=people_names(), agenda=AGENDA, updates=updates, card=card, rows=rows,
         signals=[r for r in rows if r["signal"]], unable=[r for r in rows if r["capability"] == "unable"],
         krs=team_krs(team), tasks=team_items("tasks", team, week), problems=problems,
-        previous=previous[0] if previous else None, scores=meeting_scores(team, week),
+        previous=previous[0] if previous else None, trend=meeting_trend(team, week), moved_now=problems_moved(team, week),
         attendees=set((record or {}).get("attendees", "").split("\n")) if record and record.get("attendees") else set(),
         cards=g.repo.find("scorecards", "active = 1", order="scorecard_name"), can_record=can_record(),
         prev_week=week - timedelta(days=7), next_week=week + timedelta(days=7), errors=errors,
@@ -191,5 +220,5 @@ def review():
                            (team, start.isoformat(), end.isoformat()), order="week_start")
     return render_template("meetings/review.html", team=team, teams=team_paths(), quarter=quarter, quarters=quarters,
                            card=card, signals=signals, phases=phases, closed=closed, open_common=open_common, krs=krs,
-                           done=done, meetings=meetings, scores=meeting_scores(team, end), names=people_names(),
+                           done=done, meetings=meetings, trend=meeting_trend(team, end, since=start), names=people_names(),
                            week=rules.week_start(end))
