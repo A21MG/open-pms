@@ -116,7 +116,8 @@ ABOUT = {
     "submissions": "One row per measure per period, with its current status.",
     "improvement_objectives": "Improvement objectives: where a team wants to be this quarter, and why it matters.",
     "key_results": "Key results: how each objective will be tested, with the method, the prediction and the decision at the end.",
-    "kr_checkins": "Weekly confidence scores (0 to 10) that each key result's prediction will come true.",
+    "kr_checkins": "History only: the 0 to 10 confidence scores used before weekly check-ins moved to facts.",
+    "kr_evidence": "Weekly key result check-ins from facts: whether the planned actions happened, the evidence stage (for key results without a measure) and the evidence.",
     "team_meetings": "Weekly team meeting records: who was there, decisions, the meeting's score and what would make it better.",
     "approved_values": "Every approved version of every value, including earlier approved versions that were later corrected.",
     "values_flat": "One row per approved measure per period with every lookup filled in. Start here.",
@@ -175,6 +176,7 @@ DATASETS = {
             _table("improvement_objectives", "improvement_objectives", _cols("improvement_objectives")),
             _table("key_results", "key_results", KR_COLS),
             _table("kr_checkins", "kr_checkins", _cols("kr_checkins")),
+            _table("kr_evidence", "kr_evidence", _cols("kr_evidence")),
             _table("team_meetings", "team_meetings", _cols("team_meetings")),
         ],
     ),
@@ -209,7 +211,7 @@ DATASETS = {
             _table("improvement_objectives", "improvement_objectives", _cols("improvement_objectives"),
                    lambda r, ctx: r["quarter_key"] == ctx["quarter"]["period_key"]),
             _table("key_results", "key_results", KR_COLS, lambda r, ctx: r["objective_key"] in ctx["objectives"]),
-            _table("kr_checkins", "kr_checkins", _cols("kr_checkins"), lambda r, ctx: _in_quarter(r, ctx, "week_start")),
+            _table("kr_evidence", "kr_evidence", _cols("kr_evidence"), lambda r, ctx: _in_quarter(r, ctx, "week_start")),
         ],
     ),
 }
@@ -633,6 +635,7 @@ JOINS = """## How the tables join
 | scorecard_measures | `scorecard_key` | `scorecards.scorecard_key` |
 | key_results | `objective_key` | `improvement_objectives.objective_key` |
 | kr_checkins | `kr_key` | `key_results.kr_key` |
+| kr_evidence | `kr_key` | `key_results.kr_key` |
 | tasks | `problem_code`, `kr_key` | the problem or key result the task is for |
 | measure_roles, weekly_updates | `email` | `people.email` |
 | most tables | `org_unit_key` | `org_units.org_unit_key` |
@@ -664,7 +667,7 @@ def readme_for(dataset, fy_month=4):
                   "- `tasks`: tasks completed in the quarter, plus everything still open.",
                   "- `problems`: problems raised or closed in the quarter, plus everything still open.",
                   "- `weekly_updates`: successes, communication and workload from every weekly update in the quarter.",
-                  "- `improvement_objectives`, `key_results` and `kr_checkins`: the quarter's improvement work: each key result's method, prediction, weekly confidence, decision (adopt, adapt or abandon) and what was learned.", ""]
+                  "- `improvement_objectives`, `key_results` and `kr_evidence`: the quarter's improvement work: each key result's method, prediction, weekly check-ins (planned actions done, evidence stage and evidence), decision (adopt, adapt or abandon) and what was learned.", ""]
     return "\n".join(lines)
 
 
@@ -685,7 +688,7 @@ Write the report in plain UK English, for senior leaders who have two minutes. U
    - a table with measure (`source_ref` and `measure_name`), latest value with its unit, target, RAG and the direction of travel from the previous period;
    - for every red or amber measure, one or two sentences from its `narrative` explaining why and what is being done.
 3. **Delivery**: the main work completed this quarter (`tasks` with `status` complete), grouped by what it `contributes_to_name`, and notable successes from `weekly_updates`.
-4. **Improvement**: for each improvement objective, its key results: the method tried, the prediction, the latest confidence score (from `kr_checkins`), and the decision (adopt, adapt or abandon) with what was learned. Learning from an abandoned key result is as valuable as a success: report it plainly.
+4. **Improvement**: for each improvement objective, its key results: the method tried, the prediction, where the evidence ended up (the measure's chart if it has one, otherwise the last stage in `kr_evidence`, with the evidence given), whether the planned actions happened, and the decision (adopt, adapt or abandon) with what was learned. Learning from an abandoned key result is as valuable as a success: report it plainly.
 5. **Problems and risks**: open problems with high impact or high urgency, who owns them and their target date, then problems resolved this quarter. Where `cause_type` is common (a problem in the way the work is designed), say what countermeasure was tried and whether it worked (`check_result`).
 6. **Data notes**: measures with `no_data`, values marked `provisional` or `estimated` in `data_quality`, and measures with no target.
 
@@ -707,7 +710,7 @@ Open the Excel file and work through it in this order. Each step matches a secti
 
 1. **Measures**: on `latest_values`, filter `rag_status` to red and amber and sort by `category`. Copy `source_ref`, `measure_name`, `value_number` (or `value_text`), `target_value` and `rag_status` into the report table, and use each `narrative` for the explanation.
 2. **Delivery**: on `tasks`, filter `status` to complete and sort by `contributes_to_name`. Pick out notable successes from the `successes` column of `weekly_updates`.
-3. **Improvement**: on `key_results`, read each `method`, `prediction`, `decision` and `learning`; take the latest score for each from `kr_checkins`.
+3. **Improvement**: on `key_results`, read each `method`, `prediction`, `decision` and `learning`; take the latest stage, evidence and planned-actions answer for each from `kr_evidence`.
 4. **Problems and risks**: on `problems`, filter `status` to open and `impact` or `urgency` to high.
 5. **Data notes**: on `latest_values`, filter `rag_status` to no_data or no_target, and `data_quality` to provisional or estimated.
 6. **Summary**: write it last, from the sections above. The scorecards in Open PMS show which measures have a real signal: use them to decide what to highlight.

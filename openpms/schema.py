@@ -48,6 +48,9 @@ PROBLEM_SOURCES = ["raised", "signal", "key_result"]
 CAUSE_TYPES = ["special", "common", "unknown"]
 OBJECTIVE_STATUSES = ["active", "closed"]
 KR_DECISIONS = ["adopt", "adapt", "abandon"]
+# Weekly key result check-ins: facts, not feelings.
+KR_STAGES = ["not_started", "running", "early_evidence", "working", "not_working"]
+KR_ACTIONS = ["yes", "partly", "no"]
 CONTRIBUTES_TO_TYPES = ["group", "measure"]
 LOOKUP_TYPES = ["category", "data_source"]
 EXPORT_DATASETS = ["full_model", "measures", "weekly_work", "quarter_pack"]
@@ -378,7 +381,7 @@ LISTS = [
             Col("contributes_to_type", "choice", "group or measure. Blank if it doesn't contribute to anything specific.", choices=CONTRIBUTES_TO_TYPES),
             Col("contributes_to_key", "text", "group_key or measure_code affected.", indexed=True),
             Col("notes", "note", "Context."),
-            Col("source", "choice", "raised (by someone), signal (from a process behaviour chart) or key_result (a key result scored 6 or less).", choices=PROBLEM_SOURCES),
+            Col("source", "choice", "raised (by someone), signal (from a process behaviour chart) or key_result (a key result moving the wrong way, not working, or whose planned actions didn't happen two weeks running).", choices=PROBLEM_SOURCES),
             Col("source_key", "text", "The measure_code or kr_key it came from, if any.", indexed=True),
             Col("cause_type", "choice", "special (something unusual happened: find it and deal with it), common (the way the work is designed: change the process) or unknown (not yet understood).", choices=CAUSE_TYPES),
             Col("go_and_see", "note", "What was seen where the work is actually done."),
@@ -418,7 +421,7 @@ LISTS = [
     ),
     ListDef(
         "key_results", "weekly_work",
-        "How we'll know an improvement objective worked. Each is a small experiment: a method, a prediction, weekly confidence and a decision at the end.",
+        "How we'll know an improvement objective worked. Each is a small experiment: a method, a prediction, a weekly check on the evidence and a decision at the end.",
         "kr_key", "Key, e.g. KR-00001. Unique.",
         [
             Col("objective_key", "text", "Improvement objective.", required=True, indexed=True, ref="improvement_objectives.objective_key"),
@@ -426,7 +429,7 @@ LISTS = [
             Col("measure_code", "text", "A measure that shows progress, if there is one. Its process behaviour chart appears beside the key result.", indexed=True, ref="measures.measure_code"),
             Col("method", "note", "By what method? What will we change in the way the work is done?", required=True),
             Col("prediction", "note", "What do we expect to see, and by when?", required=True),
-            Col("owner_email", "text", "Who scores it each week.", required=True, indexed=True, ref="people.email"),
+            Col("owner_email", "text", "Who checks it in each week.", required=True, indexed=True, ref="people.email"),
             Col("decision", "choice", "At the end: adopt (it worked, make it standard), adapt (change it and test again) or abandon (it didn't work).", choices=KR_DECISIONS),
             Col("learning", "note", "What we learned, whatever the decision."),
             Col("sort_order", "integer", "Order under the objective."),
@@ -435,13 +438,25 @@ LISTS = [
     ),
     ListDef(
         "kr_checkins", "weekly_work",
-        "Weekly confidence scores for key results: how likely the owner thinks the prediction is to come true.",
+        "No longer used: the 0 to 10 confidence scores recorded before check-ins moved to facts (see kr_evidence). Kept as history.",
         "checkin_key", "kr_key|week_start. Unique.",
         [
             Col("kr_key", "text", "Key result.", required=True, indexed=True, ref="key_results.kr_key"),
             Col("week_start", "date", "Monday of the week.", required=True, indexed=True),
-            Col("confidence", "integer", "0 to 10: how confident the owner is that the prediction will come true. 0 to 3 off track, 4 to 6 at risk, 7 to 10 on track.", required=True),
+            Col("confidence", "integer", "0 to 10: how confident the owner was that the prediction would come true. No longer collected.", required=True),
             Col("note", "note", "What changed this week."),
+        ],
+    ),
+    ListDef(
+        "kr_evidence", "weekly_work",
+        "Weekly key result check-ins, answered from facts: did the planned actions happen, and (for key results without a measure) which stage the evidence has reached.",
+        "evidence_key", "kr_key|week_start. Unique.",
+        [
+            Col("kr_key", "text", "Key result.", required=True, indexed=True, ref="key_results.kr_key"),
+            Col("week_start", "date", "Monday of the week.", required=True, indexed=True),
+            Col("actions_done", "choice", "Did this week's planned actions happen? yes, partly or no.", required=True, choices=KR_ACTIONS),
+            Col("stage", "choice", "Only for key results without a measure (a measure's chart decides the others): not_started (the method isn't in place), running (in place, no evidence yet), early_evidence (some, not enough to judge), working (the evidence matches the prediction) or not_working (enough evidence, and it doesn't match).", choices=KR_STAGES),
+            Col("evidence", "note", "What the evidence is. Needed whenever the stage changes."),
         ],
     ),
     # ------------------------------------------------------------------

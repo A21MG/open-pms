@@ -332,7 +332,7 @@ def _prefill(table):
                    contributes_to_key=m["measure_code"], problem_title=f"Signal: {m['measure_name']}",
                    problem_statement=s["signal_text"])
     elif kr:
-        out.update(source="key_result", source_key=kr["kr_key"], problem_title=f"Key result at risk: {kr['kr_name']}")
+        out.update(source="key_result", source_key=kr["kr_key"], problem_title=f"Key result needs attention: {kr['kr_name']}")
         if kr["measure_code"]:
             out.update(contributes_to_type="measure", contributes_to_key=kr["measure_code"])
     return out

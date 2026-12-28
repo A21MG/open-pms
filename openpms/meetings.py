@@ -23,7 +23,7 @@ bp = Blueprint("meetings", __name__, url_prefix="/meeting")
 AGENDA = [
     ("wins", "Wins", 5, "Good news from the week, from people's weekly updates."),
     ("numbers", "Numbers", 5, "Only the signals from the scorecard. Normal variation isn't discussed."),
-    ("improvement", "Improvement", 5, "Key results and how confident their owners are. Scores of 6 or less become problems."),
+    ("improvement", "Improvement", 5, "Key results and what the evidence shows. Anything moving the wrong way, not working, or whose planned actions didn't happen two weeks running becomes a problem."),
     ("headlines", "Headlines", 5, "Things worth knowing, from people's weekly updates."),
     ("tasks", "Last week's tasks", 5, "Done or not done. Anything not done stays on the list."),
     ("problems", "Problems: understand, then solve", 55, "Understand the cause before deciding what to change. Most problems are in the process, not the people."),

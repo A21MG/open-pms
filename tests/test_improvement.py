@@ -25,9 +25,6 @@ class ClosingRules(unittest.TestCase):
         self.assertEqual(rules.validate_problem(dict(self.base, cause_type="special")), [])
         self.assertEqual(rules.validate_problem(dict(self.base, cause_type="common", status="open")), [])
 
-    def test_confidence_bands(self):
-        self.assertEqual([improvement.band(n) for n in (0, 3, 4, 6, 7, 10)],
-                         ["Off track", "Off track", "At risk", "At risk", "On track", "On track"])
 
 
 class Problems(AppCase, unittest.TestCase):
@@ -95,14 +92,16 @@ class Objectives(AppCase, unittest.TestCase):
         self.as_(VIEWER)
         html = self.client.get("/improvement/").get_data(as_text=True)
         self.assertIn("Residents get help into work sooner", html)
-        self.assertIn("4/10: At risk", html)
-        self.assertIn("Adapt", html)
+        for words in ("Too early to tell", "Working", "No change yet", "(from the chart)", "Adapt"):
+            self.assertIn(words, html)
+        self.assertNotIn("/10", html, "no confidence scores")
         self.assertNotIn("Add an objective", html, "viewers can't add")
 
     def test_objective_page_is_a_pdsa_cycle(self):
         self.as_(VIEWER)
         html = self.client.get("/improvement/objective?key=IMP-0001").get_data(as_text=True)
-        for words in ("Plan", "Method:", "Prediction:", "Do", "Study", "Act", "Recent weeks: 5, 5, 6",
+        for words in ("Plan", "Method:", "Prediction:", "Do", "Study", "Act", "Planned actions didn&#39;t happen two weeks running, so it goes to the team meeting",
+                      "July returns: two of the three late councils sent by the 10th",
                       "Residents supported into work:</strong> No signal", "Adopt."):
             self.assertIn(words, html)
         self.assertNotIn("Raise it as a problem", html, "viewers can't raise problems")
@@ -144,23 +143,56 @@ class Objectives(AppCase, unittest.TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertEqual(self.repo().get("key_results", "KR-00001")["decision"], "abandon")
 
-    def test_weekly_scores(self):
+    def test_weekly_check_ins_are_facts(self):
         self.as_(PRIYA)
         week = improvement.week_start().isoformat()
         page = f"/improvement/score?week={week}"
         html = self.client.get(page).get_data(as_text=True)
         self.assertIn("Residents supported into work reach 450 a month", html)
         self.assertNotIn("Data requests completed", html, "only my key results")
-        r = self.post(page, {"week": week, "score-KR-00001": "11"})
-        self.assertIn("Choose a score from 0 to 10", r.get_data(as_text=True))
-        self.post(page, {"week": week, "score-KR-00001": "3", "note-KR-00001": "Third jobcentre still not started"})
-        self.post(page, {"week": week, "score-KR-00001": "5"})
-        c = self.repo().get("kr_checkins", f"KR-00001|{week}")
-        self.assertEqual((c["confidence"], c["note"]), (5, None), "the week's score is updated, not duplicated")
+        self.assertNotIn("0 to 10", html)
+        self.assertIn("The evidence matches the prediction.", html, "each stage shows its test")
+        r = self.post(page, {"week": week, "actions-KR-00001": "maybe"})
+        self.assertIn("Say whether this week&#39;s planned actions happened", r.get_data(as_text=True))
+        r = self.post(page, {"week": week, "actions-KR-00002": "yes"})
+        self.assertIn("Choose the stage the evidence has reached", r.get_data(as_text=True), "no measure: a stage is needed")
+        r = self.post(page, {"week": week, "actions-KR-00002": "yes", "stage-KR-00002": "not_working"})
+        self.assertIn("the stage has changed from working to not working", r.get_data(as_text=True))
+        self.assertIsNone(self.repo().get("kr_evidence", f"KR-00002|{week}"), "nothing saved")
+        # Same stage as last week: no evidence needed. A stage for a measured key result is ignored.
+        r = self.post(page, {"week": week, "actions-KR-00002": "yes", "stage-KR-00002": "working",
+                             "actions-KR-00001": "partly", "stage-KR-00001": "working"})
+        self.assertEqual(r.status_code, 302)
+        self.assertIsNone(self.repo().get("kr_evidence", f"KR-00001|{week}")["stage"], "the chart decides")
+        self.post(page, {"week": week, "actions-KR-00002": "yes", "stage-KR-00002": "not_working",
+                         "evidence-KR-00002": "October: one council late again (14th)"})
+        c = self.repo().get("kr_evidence", f"KR-00002|{week}")
+        self.assertEqual((c["stage"], c["evidence"]), ("not_working", "October: one council late again (14th)"),
+                         "the week's check-in is updated, not duplicated")
+        self.assertEqual(len(self.repo().find("kr_evidence", "kr_key = 'KR-00002' AND week_start = ?", (week,))), 1)
+        html = self.client.get("/improvement/objective?key=IMP-0001").get_data(as_text=True)
+        self.assertIn("Not working, so it goes to the team meeting", html)
         future = date.fromordinal(improvement.week_start().toordinal() + 7).isoformat()
-        self.assertEqual(self.post(f"/improvement/score?week={future}", {"week": future, "score-KR-00001": "5"}).status_code, 400)
+        self.assertEqual(self.post(f"/improvement/score?week={future}", {"week": future, "actions-KR-00001": "yes"}).status_code, 400)
         self.as_(VIEWER)
         self.assertEqual(self.post(page, {"week": week}).status_code, 403)
+
+    def test_chart_decides_for_measured_key_results(self):
+        from flask import g
+        from openpms import spc
+        m = dict(polarity="higher_is_better")
+
+        def status(values):
+            chart = spc.build([spc.Point(f"P{i}", f"P{i}", v) for i, v in enumerate(values)], {})
+            return improvement.measure_status(dict(chart=chart, measure=m), None)[0]
+        with self.app.test_request_context():
+            g.repo = self.repo()
+            flat = [50, 52, 49, 51, 50, 48, 52, 50, 49, 51]
+            self.assertEqual(status(flat), "no_change")
+            self.assertEqual(status(flat[:8] + [70]), "moving")
+            self.assertEqual(status(flat[:8] + [30]), "wrong_way")
+            self.assertEqual(status(flat[:5]), "too_early", "no limits yet")
+            self.assertEqual(improvement.measure_status(None, None)[0], "too_early")
 
     def test_task_and_problem_from_a_key_result(self):
         self.as_(PRIYA)
@@ -169,7 +201,7 @@ class Objectives(AppCase, unittest.TestCase):
                                                     contributes_to="measure:PM-0002"))
         self.assertEqual(r.headers["Location"], "/improvement/objective?key=IMP-0001")
         html = self.client.get("/problems/new?kr=KR-00001").get_data(as_text=True)
-        self.assertIn("Key result at risk: Residents supported into work reach 450 a month", html)
+        self.assertIn("Key result needs attention: Residents supported into work reach 450 a month", html)
         self.assertIn("Start the third drop-in", self.client.get("/improvement/objective?key=IMP-0001").get_data(as_text=True))
 
 
@@ -179,7 +211,8 @@ class Exports(AppCase, unittest.TestCase):
         exp = exports.build(repo, "quarter_pack", quarter=repo.get("periods", "Q-2026-27-Q2"))
         self.assertEqual(len(exp.table("improvement_objectives")), 2)
         self.assertEqual(len(exp.table("key_results")), 3)
-        self.assertEqual(len(exp.table("kr_checkins")), 39)
+        self.assertEqual(len(exp.table("kr_evidence")), 39)
+        self.assertNotIn("kr_checkins", [t["name"] for t, _ in exp.tables], "old scores aren't in the report pack")
         prompt = exp.files["prompt_quarterly_report.md"]
         self.assertIn("**Improvement**", prompt)
         self.assertIn("Don't present a single period's rise or fall as news", prompt)

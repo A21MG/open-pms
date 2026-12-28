@@ -187,3 +187,5 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.95em; backgr
   body { background: #fff; }
   a { color: inherit; text-decoration: none; }
 }
+.checkbox.radio { align-items: flex-start; margin-bottom: 0.4rem; }
+.checkbox.radio .hint { display: block; margin: 0; font-weight: 400; }

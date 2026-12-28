@@ -10,7 +10,7 @@ Hold it on the same day and at the same time every week, and start on time. The 
 |---|---|---|---|
 | 1 | Wins | 5 | Good news from this week's weekly updates |
 | 2 | Numbers | 5 | Only the signals from the team's scorecard |
-| 3 | Improvement | 5 | Key results and their latest confidence scores |
+| 3 | Improvement | 5 | Key results and what the evidence shows |
 | 4 | Headlines | 5 | "Worth knowing" notes from this week's weekly updates |
 | 5 | Last week's tasks | 5 | The team's open tasks, and any finished this week |
 | 6 | Problems: understand, then solve | 55 | Open problems, most serious first, each with its next step |
@@ -26,7 +26,7 @@ Any signal can be raised as a problem straight from the meeting page.
 
 ### Improvement
 
-Each key result in the team's active improvement objectives appears with its latest confidence score. Anything scored 6 or less can be raised as a problem. See the [improvement guide](improvement_guide.md).
+Each key result in the team's active improvement objectives appears with its status, decided by the measure's chart or the evidence stage, and whether its planned actions happened. Anything moving the wrong way, not working, or whose planned actions didn't happen two weeks running can be raised as a problem. See the [improvement guide](improvement_guide.md).
 
 ### Problems: understand, then solve
 
@@ -55,7 +55,7 @@ Standard users and admins can record the meeting. Everyone can read it. To print
 
 Open it from the meeting page, or at `/meeting/review`. Choose the team and the quarter; it defaults to the last completed one. It brings together:
 - **What changed in the numbers:** signals on the team's scorecard during the quarter, and any new chart phases (processes that changed for good).
-- **Improvement objectives:** each key result's decision (adopt, adapt or abandon), last confidence score and what was learned.
+- **Improvement objectives:** each key result's decision (adopt, adapt or abandon), its status at the end and what was learned.
 - **Problems solved:** problems closed in the quarter, with the cause, countermeasure and whether it worked, and the problems in the process that are still open.
 - **The work and the meetings:** tasks completed, meetings recorded, the trend in meeting scores, and what the team said would make the meetings better.
 - **Questions for next quarter**, to plan the next round of improvement.

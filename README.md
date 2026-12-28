@@ -4,7 +4,7 @@ Free, open-source performance management for public bodies, charities and teams 
 
 - **Measures** with targets, RAG and a proper approval trail: updaters enter values, approvers approve or return them with a comment, and every change is recorded.
 - **Scorecards with process behaviour charts:** each team's top measures, with real signals told apart from normal variation, so meetings deal with what has actually changed.
-- **Improvement objectives run as plan-do-study-act:** every key result has a method and a prediction, a weekly confidence score, and ends with adopt, adapt or abandon.
+- **Improvement objectives run as plan-do-study-act:** every key result has a method and a prediction, a weekly check-in answered from facts (the measure's chart decides where there is one), and ends with adopt, adapt or abandon.
 - **A weekly team meeting that prepares itself** from the data already entered, spends most of its time on problems, and is scored and improved like any other process. Plus a quarterly learning review.
 - **Weekly updates:** a quick daily or weekly log of tasks, problems, successes and workload. Problems are solved the lean way: cause, go and see, root cause, countermeasure, and a check that it worked. Quarterly reports can then be drafted from what was logged, instead of a scramble every quarter.
 - **Tidy exports** that work straight away in Excel, LibreOffice, Power BI, Metabase or any AI tool, with a data dictionary, a README for AI, scheduled snapshots and live data links.
@@ -60,7 +60,7 @@ Then open http://localhost:8000/setup. Enter the setup code from the log, name y
 | `openpms/weekly.py` | My week, tasks, problems and My team |
 | `openpms/measures.py`, `openpms/measures_service.py` | Measures pages, and the bridge that runs the tested workflow rules against the database in one transaction |
 | `openpms/spc.py`, `openpms/scorecards.py` | Process behaviour charts (limits, signal rules, whether a target is reachable) and the scorecard pages |
-| `openpms/improvement.py` | Improvement objectives and key results, weekly confidence scores |
+| `openpms/improvement.py` | Improvement objectives and key results, weekly check-ins from evidence |
 | `openpms/meetings.py` | The weekly team meeting page and record, and the quarterly learning review |
 | `openpms/mail.py` | Optional email notifications |
 | `openpms/sso.py` | Optional Google and Microsoft sign-in |
