@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% from "macros.html" import error_summary %}
-{% block title %}Score my key results{% endblock %}
+{% from "improvement/_kr_status.html" import kr_status %}
+{% block title %}Check in my key results{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('improvement.index') }}">Improvement objectives</a></p>
-<h1>Score my key results <span class="subtitle">w/c {{ week.strftime('%d %b %Y') }}</span></h1>
-<p class="lead">For each key result: how confident are you that its prediction will come true? 0 to 3 is off track, 4 to 6 at risk, 7 to 10 on track. Be honest: a low score is how the team finds out where help is needed.</p>
+<h1>Check in my key results <span class="subtitle">w/c {{ week.strftime('%d %b %Y') }}</span></h1>
+<p class="lead">Answer from facts, not how the week felt. Two people looking at the same evidence should give the same answers. Where a key result has a measure, its chart decides the status.</p>
 <p class="week-nav"><a href="{{ url_for('improvement.score', week=prev_week.isoformat()) }}">Previous week</a>
   {% if next_week <= this_week %}<a href="{{ url_for('improvement.score', week=next_week.isoformat()) }}">Next week</a>{% endif %}</p>
 {{ error_summary(errors) }}
@@ -12,26 +13,43 @@
 <form method="post" novalidate class="form">
   {{ csrf_field() }}
   <input type="hidden" name="week" value="{{ week.isoformat() }}">
-  {% for k in mine %}{% set e = existing.get(k.kr_key) %}{% set sname = 'score-' ~ k.kr_key %}
-  <fieldset class="field-group {{ 'field-error' if errors[sname] else '' }}">
+  {% for k in mine %}{% set e = existing.get(k.kr_key) %}{% set kk = k.kr_key %}{% set prev = previous.get(kk) %}
+  <fieldset class="field-group">
     <legend>{{ k.kr_name }}</legend>
-    <p class="hint" id="h-{{ k.kr_key }}">{{ active[k.objective_key].objective_name }}. Prediction: {{ k.prediction }}</p>
-    {% if errors[sname] %}<p class="error-message" id="f-{{ sname }}-error"><span class="visually-hidden">Error:</span> {{ errors[sname] }}</p>{% endif %}
-    <div class="field">
-      <label for="f-{{ sname }}">Confidence, 0 to 10</label>
-      {% set val = form.get(sname, e.confidence|string if e else '') %}
-      <select id="f-{{ sname }}" name="{{ sname }}" class="input-short" aria-describedby="h-{{ k.kr_key }}">
-        <option value="">Not scored</option>
-        {% for n in range(0, 11) %}<option value="{{ n }}" {% if val == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="field">
-      <label for="f-note-{{ k.kr_key }}">What changed this week <span class="optional">(optional)</span></label>
-      <input type="text" id="f-note-{{ k.kr_key }}" name="note-{{ k.kr_key }}" value="{{ form.get('note-' ~ k.kr_key, e.note if e and e.note else '') }}">
+    <p class="hint">{{ active[k.objective_key].objective_name }}. Prediction: {{ k.prediction }}</p>
+    {% if k.measure_code %}<p>Status: {{ kr_status(views[kk]) }}</p>{% endif %}
+
+    {% set an = 'actions-' ~ kk %}{% set aval = form.get(an, e.actions_done if e else '') %}
+    <fieldset class="field {{ 'field-error' if errors[an] else '' }}" id="f-{{ an }}">
+      <legend>Did this week's planned actions happen?</legend>
+      {% if errors[an] %}<p class="error-message" id="f-{{ an }}-error"><span class="visually-hidden">Error:</span> {{ errors[an] }}</p>{% endif %}
+      {% for code, text in actions.items() %}
+      <div class="checkbox radio"><input type="radio" id="f-{{ an }}-{{ code }}" name="{{ an }}" value="{{ code }}" {% if aval == code %}checked{% endif %}>
+        <label for="f-{{ an }}-{{ code }}">{{ text }}</label></div>{% endfor %}
+    </fieldset>
+
+    {% if not k.measure_code %}
+    {% set sn = 'stage-' ~ kk %}{% set sval = form.get(sn, e.stage if e else (prev.stage if prev else '')) %}
+    <fieldset class="field {{ 'field-error' if errors[sn] else '' }}" id="f-{{ sn }}">
+      <legend>Which stage has the evidence reached?</legend>
+      <p class="hint">Last week: {{ status[prev.stage][0]|lower if prev and prev.stage else 'not started' }}. Moving to another stage needs a line of evidence.</p>
+      {% if errors[sn] %}<p class="error-message" id="f-{{ sn }}-error"><span class="visually-hidden">Error:</span> {{ errors[sn] }}</p>{% endif %}
+      {% for code, test in stages.items() %}
+      <div class="checkbox radio"><input type="radio" id="f-{{ sn }}-{{ code }}" name="{{ sn }}" value="{{ code }}" {% if sval == code %}checked{% endif %} aria-describedby="t-{{ sn }}-{{ code }}">
+        <label for="f-{{ sn }}-{{ code }}">{{ status[code][0] }} <span class="hint" id="t-{{ sn }}-{{ code }}">{{ test }}</span></label></div>{% endfor %}
+    </fieldset>
+    {% endif %}
+
+    {% set en = 'evidence-' ~ kk %}
+    <div class="field {{ 'field-error' if errors[en] else '' }}">
+      <label for="f-{{ en }}">What's the evidence? <span class="optional">({{ 'needed if the stage changes' if not k.measure_code else 'optional' }})</span></label>
+      <p class="hint" id="f-{{ en }}-hint">Something someone else could check: a count, a date, a document, what you saw.</p>
+      {% if errors[en] %}<p class="error-message" id="f-{{ en }}-error"><span class="visually-hidden">Error:</span> {{ errors[en] }}</p>{% endif %}
+      <textarea id="f-{{ en }}" name="{{ en }}" rows="2" aria-describedby="f-{{ en }}-hint">{{ form.get(en, e.evidence if e and e.evidence else '') }}</textarea>
     </div>
   </fieldset>
   {% endfor %}
-  {% if week <= this_week and role != 'viewer' %}<button type="submit" class="button">Save scores</button>{% endif %}
+  {% if week <= this_week and role != 'viewer' %}<button type="submit" class="button">Save check-ins</button>{% endif %}
 </form>
 {% else %}
 <p>You don't own any key results in an active objective.</p>

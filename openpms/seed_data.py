@@ -629,12 +629,28 @@ def _improvement():
               "KR-00003": [6, 6, 7, 7, 7, 8, 7, 7, 8, 8, 7, 8, 8]}
     notes = {("KR-00001", 10): "Two jobcentres started the drop-ins late; the third hasn't started.",
              ("KR-00002", 4): "Template agreed with all three councils."}
-    checkins = []
+    checkins = []  # the old 0 to 10 scores, kept as history
     for key, vals in scores.items():
         for i, v in enumerate(vals):
             week = date(2026, 7, 6) + timedelta(days=7 * i)
             checkins.append(dict(checkin_key=f"{key}|{week.isoformat()}", kr_key=key, week_start=week, confidence=v,
                                  note=notes.get((key, i))))
+    # Weekly check-ins from facts: planned actions done (y, p, n) and, without a measure, the stage.
+    acts = {"KR-00001": "yyyppyppnppnn", "KR-00002": "yyyyyyyyyyyyy", "KR-00003": "yyyyypyyyyyyy"}
+    stages = {"KR-00002": ["running"] * 3 + ["early_evidence"] * 3 + ["working"] * 7}
+    proof = {("KR-00002", 0): "Template sent to all three councils on 6 July.",
+             ("KR-00002", 3): "July returns: two of the three late councils sent by the 10th.",
+             ("KR-00002", 6): "August returns: all three sent by the 10th (8th, 9th and 10th).",
+             ("KR-00001", 8): "Third jobcentre's drop-in cancelled: no room booked.",
+             ("KR-00001", 11): "No drop-ins: the jobcentre rooms were taken for training.",
+             ("KR-00001", 12): "No drop-ins again: the room bookings still haven't been fixed."}
+    evidence = []
+    for key, a in acts.items():
+        for i, c in enumerate(a):
+            week = date(2026, 7, 6) + timedelta(days=7 * i)
+            evidence.append(dict(evidence_key=f"{key}|{week.isoformat()}", kr_key=key, week_start=week,
+                                 actions_done={"y": "yes", "p": "partly", "n": "no"}[c],
+                                 stage=stages[key][i] if key in stages else None, evidence=proof.get((key, i))))
     scores = [6, 7, 7, 6, 8, 7, 8, 8, 7, 9, 8, 8, 9]
     better = {0: "Start on time: we waited ten minutes for people.", 3: "Owners update the numbers before Monday.",
               6: "Keep the problems section to the top three.", 9: "Go and see before we discuss the late returns."}
@@ -646,7 +662,7 @@ def _improvement():
                              attendees="\n".join(_email(p) for p in ("jordan.hughes", "priya.shah", "tom.walsh",
                                                                     "chloe.bennett")),
                              notes=None, decisions=None, meeting_score=sc, next_time=better.get(i)))
-    return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins, team_meetings=meetings)
+    return dict(improvement_objectives=objectives, key_results=krs, kr_checkins=checkins, kr_evidence=evidence, team_meetings=meetings)
 
 
 TASKS = [

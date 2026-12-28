@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "improvement/_kr_status.html" import confidence %}
+{% from "improvement/_kr_status.html" import kr_status %}
 {% block title %}{{ obj.objective_name }}{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('improvement.index', quarter=obj.quarter_key) }}">Improvement objectives</a></p>
@@ -12,7 +12,7 @@
 {% for v in krs %}{% set k = v.kr %}
 <section class="panel panel-gap pdsa" aria-labelledby="h-{{ k.kr_key }}">
   <h2 id="h-{{ k.kr_key }}">{{ k.kr_name }}</h2>
-  <p class="muted">{{ k.kr_key }}. Scored by {{ names.get(k.owner_email, k.owner_email) }}.{% if can_edit_kr(k) %} <a href="{{ url_for('improvement.edit_kr', key=k.kr_key) }}">Change<span class="visually-hidden"> {{ k.kr_name }}</span></a>{% endif %}</p>
+  <p class="muted">{{ k.kr_key }}. Checked in by {{ names.get(k.owner_email, k.owner_email) }}.{% if can_edit_kr(k) %} <a href="{{ url_for('improvement.edit_kr', key=k.kr_key) }}">Change<span class="visually-hidden"> {{ k.kr_name }}</span></a>{% endif %}</p>
   <h3>Plan</h3>
   <p><strong>Method:</strong> {{ k.method }}</p>
   <p><strong>Prediction:</strong> {{ k.prediction }}</p>
@@ -21,12 +21,13 @@
   {% else %}<p>No tasks yet.</p>{% endif %}
   {% if can_task %}<p><a href="{{ url_for('weekly.new_task', kr=k.kr_key) }}">Add a task for this key result</a></p>{% endif %}
   <h3>Study</h3>
-  <p>Confidence: {{ confidence(v) }}</p>
-  {% if v.latest and v.latest.confidence <= 6 %}
+  <p>Status: {{ kr_status(v) }}</p>
+  {% if v.needs_meeting %}
+    <p class="notice notice-error">{{ v.meeting_reason }}, so it goes to the team meeting as a problem.</p>
     {% if v.problems %}<p>Raised as {% for p in v.problems %}<a href="{{ url_for('weekly.problem', code=p.problem_code) }}">{{ p.problem_code }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
     {% elif can_task %}<p><a href="{{ url_for('weekly.new_problem', kr=k.kr_key) }}">Raise it as a problem for the team meeting</a></p>{% endif %}
   {% endif %}
-  {% if v.checkins|selectattr('note')|list %}<details class="howto"><summary>Weekly notes</summary><ul>{% for c in v.checkins|reverse %}{% if c.note %}<li>w/c {{ c.week_start.strftime('%d %b %Y') }}, {{ c.confidence }}/10: {{ c.note }}</li>{% endif %}{% endfor %}</ul></details>{% endif %}
+  {% if v.checkins|selectattr('evidence')|list %}<details class="howto"><summary>Evidence, week by week</summary><ul>{% for c in v.checkins|reverse %}{% if c.evidence %}<li>w/c {{ c.week_start.strftime('%d %b %Y') }}{% if c.stage %}, {{ c.stage|replace('_', ' ') }}{% endif %}: {{ c.evidence }}</li>{% endif %}{% endfor %}</ul></details>{% endif %}
   {% if v.chart %}
   <p><strong>{{ v.chart.measure.measure_name }}:</strong> {{ v.chart.signal_text }} <a href="{{ url_for('scorecards.chart', measure=v.chart.measure.measure_code) }}">See the chart</a></p>
   {% if v.chart.chart %}<div class="spc-wide">{{ spc_svg(v.chart, 560, 120, mini=True) }}</div>{% endif %}

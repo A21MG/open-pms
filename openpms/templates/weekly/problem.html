@@ -11,7 +11,7 @@
   <input type="hidden" name="week" value="{{ week or '' }}">
   {% if not code %}<input type="hidden" name="source" value="{{ item.source or 'raised' }}"><input type="hidden" name="source_key" value="{{ item.source_key or '' }}">{% endif %}
   {% if links.source_measure %}<p class="notice">Raised from a signal on <a href="{{ url_for('scorecards.chart', measure=links.source_measure.measure_code) }}">{{ links.source_measure.measure_name }}</a>. Look at the chart before deciding what to do.</p>{% endif %}
-  {% if links.source_kr %}<p class="notice">Raised from key result <a href="{{ url_for('improvement.objective', key=links.source_kr.objective_key) }}">{{ links.source_kr.kr_name }}</a>, scored 6 or less.</p>{% endif %}
+  {% if links.source_kr %}<p class="notice">Raised from key result <a href="{{ url_for('improvement.objective', key=links.source_kr.objective_key) }}">{{ links.source_kr.kr_name }}</a>, which needs the team's attention.</p>{% endif %}
   {{ text('problem_title', 'Short title', item.problem_title, errors, disabled=not can_edit) }}
   {{ text('problem_statement', 'Problem statement', item.problem_statement, errors, hint='What is the problem, and what is it affecting?', area=True, disabled=not can_edit) }}
   {{ select('org_unit_key', 'Team', teams, item.org_unit_key, errors, disabled=not can_edit) }}

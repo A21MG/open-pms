@@ -1,6 +1,7 @@
-{# Latest confidence and recent scores for a key result, in words. #}
-{% macro confidence(v) %}
-{% if v.latest %}<span class="tag {{ 'tag-alert' if v.latest.confidence <= 3 else 'tag-warn' if v.latest.confidence <= 6 else 'tag-good' }}">{{ v.latest.confidence }}/10: {{ v.band }}</span>
-  {% if v.recent|length > 1 %}<br><span class="muted small">Recent weeks: {% for c in v.recent %}{{ c.confidence }}{{ ', ' if not loop.last }}{% endfor %}</span>{% endif %}
-{% else %}<span class="muted">Not scored yet</span>{% endif %}
+{# A key result's status in words, decided by facts: the measure's chart, or the evidence stage. #}
+{% macro kr_status(v, detail=True) %}
+<span class="tag {{ {'good': 'tag-good', 'warn': 'tag-warn', 'alert': 'tag-alert'}.get(v.tone, '') }}">{{ v.status_text }}</span>
+{% if v.kr.measure_code %}<span class="muted small">(from the chart)</span>{% endif %}
+{% if detail and v.why %}<br><span class="small">{{ v.why }}</span>{% endif %}
+{% if v.latest %}<br><span class="muted small">Planned actions, w/c {{ v.latest.week_start.strftime('%d %b') }}: {{ {'yes': 'done', 'partly': 'partly done', 'no': 'not done'}[v.latest.actions_done] }}{% if v.stalled %}, and not done the week before either{% endif %}.</span>{% endif %}
 {% endmacro %}

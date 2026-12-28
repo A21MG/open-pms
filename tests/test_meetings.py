@@ -16,7 +16,7 @@ class Meeting(AppCase, unittest.TestCase):
         for words in ("1. Wins", "Charter webinar had 60 employers attend",        # weekly update successes
                       "Corporate performance scorecard",                          # the organisation's scorecard
                       "Good Employment Charter members</a>:</strong> Improvement",  # only signals
-                      "Residents supported into work reach 450 a month", "4/10: At risk",
+                      "Residents supported into work reach 450 a month", "Planned actions didn't happen two weeks running.</strong>",
                       "Board deadline moved to the second Thursday",              # headlines
                       "Chase providers for September job starts",                 # tasks
                       "Locality returns arriving late", "check whether it worked",  # problems, next step

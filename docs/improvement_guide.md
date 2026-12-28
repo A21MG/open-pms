@@ -20,7 +20,7 @@ Open PMS won't save a key result without a method and a prediction.
 The objective page shows each key result as plan, do, study, act:
 1. **Plan:** the method and the prediction.
 2. **Do:** the tasks that carry out the change. Add them from the key result, and they link back to it.
-3. **Study:** the owner scores the key result every week, from 0 to 10, on how confident they are that the prediction will come true (0 to 3 off track, 4 to 6 at risk, 7 to 10 on track). The scores sit beside what the measure's chart shows, so belief and evidence can be compared.
+3. **Study:** every week the owner checks the key result in, from facts rather than how the week felt (see below). The status comes from the measure's chart if there is one, and from the evidence stage if there isn't.
 4. **Act:** at the end, decide:
    - **adopt:** it worked, so make it the standard way;
    - **adapt:** change it and test again;
@@ -28,13 +28,46 @@ The objective page shows each key result as plan, do, study, act:
 
    Write down what was learned, whatever the decision. An abandoned key result that taught you something is a good result.
 
-A key result scored 6 or less can be raised as a problem for the team meeting with one click.
+### Status: facts, not feelings
 
-### Scoring
+A score from 0 to 10 changes with someone's mood, how busy they are, or the time of day, and on a chart that noise can look like a trend. So the status of a key result is decided by things two people would agree on.
 
-Go to **Improvement > Score my key results**. It lists the key results you own in active objectives. Pick a score for each and, if something changed, say what. Scoring again in the same week replaces that week's score. You can go back to earlier weeks but not ahead.
+**With a measure**, its process behaviour chart decides, looking only at values since the quarter started:
 
-Be honest. A low score isn't a failure: it's how the team finds out where help is needed.
+| Status | When |
+|---|---|
+| Moving as predicted | A signal in the better direction |
+| Moving the wrong way | A signal in the worse direction |
+| No change yet | At least 8 values and no signal: normal variation |
+| Too early to tell | Fewer than 8 values and no signal |
+
+A monthly measure only has three values in a quarter, so it usually says "too early to tell" unless there's a clear signal. That's honest: three months of normal variation can't show a change.
+
+**Without a measure**, the owner picks the stage the evidence has reached. Each has a plain test:
+
+| Stage | Test |
+|---|---|
+| Not started | The method isn't in place yet |
+| Running | The method is in place, but there's no evidence yet |
+| Early evidence | There's some evidence, but not enough to judge |
+| Working | The evidence matches the prediction |
+| Not working | There's enough evidence, and it doesn't match the prediction |
+
+Moving to a different stage needs a line of evidence: something someone else could check, such as a count, a date, a document or what you saw.
+
+**Every key result** also answers one question each week: did this week's planned actions happen? Yes, partly or no. That's a fact about the method, and a run of "no" is an early warning.
+
+### Going to the team meeting
+
+A key result goes to the team meeting as a problem, and can be raised with one click, when:
+- it's moving the wrong way, or not working; or
+- its planned actions didn't happen two weeks running.
+
+### Checking in
+
+Go to **Improvement > Check in my key results**. It lists the key results you own in active objectives. For each, say whether the planned actions happened and, if there's no measure, the stage, with the evidence if it changed. Checking in again in the same week replaces that week's answers. You can go back to earlier weeks but not ahead.
+
+The 0 to 10 confidence scores recorded before this change are kept (in `kr_checkins`, in the full data model export) but no longer shown or collected.
 
 ### Who can do what
 
@@ -45,7 +78,7 @@ Be honest. A low score isn't a failure: it's how the team finds out where help i
 
 ## Solving problems the lean way
 
-Problems are still raised from **My week**, a team page, a scorecard signal or a key result at risk. Each problem now has a section called **Understand it before solving it**:
+Problems are still raised from **My week**, a team page, a scorecard signal or a key result that needs attention. Each problem now has a section called **Understand it before solving it**:
 - **Kind of cause:**
   - **Special cause:** something unusual happened, such as a system outage or a one-off mistake. Find it and deal with it.
   - **Common cause:** the way the work is designed. Most problems are this kind, and blaming or pushing people won't fix them. The process has to change.
@@ -67,4 +100,4 @@ On a scorecard, each signal in the **For the team meeting** list has a link to r
 
 ## In exports
 
-The quarterly report pack now includes the quarter's improvement objectives, key results and weekly scores. Its prompt asks the AI (or you) to report each key result's method, prediction, final confidence, decision and learning, and, for process problems, what was tried and whether it worked. It also warns against presenting a single period's rise or fall as news.
+The quarterly report pack now includes the quarter's improvement objectives, key results and weekly check-ins. Its prompt asks the AI (or you) to report each key result's method, prediction, where the evidence ended up, whether the planned actions happened, the decision and learning, and, for process problems, what was tried and whether it worked. It also warns against presenting a single period's rise or fall as news.

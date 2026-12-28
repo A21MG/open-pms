@@ -29,7 +29,7 @@
   <h3><a href="{{ url_for('improvement.objective', key=o.objective_key) }}">{{ o.objective_name }}</a></h3>
   <ul>{% for v in views %}
     <li><strong>{{ v.kr.kr_name }}:</strong> {{ v.kr.decision|capitalize ~ '.' if v.kr.decision else 'No decision yet.' }}
-      {% if v.latest %}Last confidence {{ v.latest.confidence }}/10.{% endif %} {{ v.kr.learning or '' }}</li>{% endfor %}
+      Status at the end: {{ v.status_text|lower }}. {{ v.kr.learning or '' }}</li>{% endfor %}
   </ul>
   {% endfor %}
 {% else %}<p>No improvement objectives this quarter.</p>{% endif %}

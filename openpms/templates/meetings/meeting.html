@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import error_summary %}
-{% from "improvement/_kr_status.html" import confidence %}
+{% from "improvement/_kr_status.html" import kr_status %}
 {% block title %}Team meeting, w/c {{ week.strftime('%d %b %Y') }}{% endblock %}
 {% block content %}
 <p class="breadcrumb no-print"><a href="{{ url_for('weekly.my_team', team=team, week=week.isoformat()) }}">My team</a></p>
@@ -55,10 +55,10 @@
   <div class="table-wrap">
   <table class="table">
     <caption class="visually-hidden">Key results for this team's active improvement objectives</caption>
-    <thead><tr><th scope="col">Key result</th><th scope="col">Confidence</th><th scope="col">What the measure shows</th></tr></thead>
+    <thead><tr><th scope="col">Key result</th><th scope="col">Status</th><th scope="col">What the measure shows</th></tr></thead>
     <tbody>{% for o, v in krs %}
       <tr><th scope="row"><a href="{{ url_for('improvement.objective', key=o.objective_key) }}">{{ v.kr.kr_name }}</a><br><span class="muted small">{{ names.get(v.kr.owner_email, v.kr.owner_email) }}</span></th>
-        <td>{{ confidence(v) }}{% if v.latest and v.latest.confidence <= 6 and not v.problems and can_record %}<br><a href="{{ url_for('weekly.new_problem', kr=v.kr.kr_key, week=week.isoformat()) }}" class="no-print">Raise a problem<span class="visually-hidden"> about {{ v.kr.kr_name }}</span></a>{% endif %}</td>
+        <td>{{ kr_status(v, detail=False) }}{% if v.stalled %}<br><strong>Planned actions didn't happen two weeks running.</strong>{% endif %}{% if v.needs_meeting and not v.problems and can_record %}<br><a href="{{ url_for('weekly.new_problem', kr=v.kr.kr_key, week=week.isoformat()) }}" class="no-print">Raise a problem<span class="visually-hidden"> about {{ v.kr.kr_name }}</span></a>{% endif %}</td>
         <td>{{ v.chart.signal_text if v.chart else '' }}</td></tr>{% endfor %}
     </tbody>
   </table>
